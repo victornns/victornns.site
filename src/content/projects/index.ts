@@ -24,6 +24,7 @@ export type {
   ProjectsLabels,
   ProjectsListingLabels,
   ProjectImages,
+  ProjectMockupOptions,
 } from "@/content/projects/types";
 
 function slugify(value: string): string {

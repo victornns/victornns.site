@@ -12,11 +12,29 @@ export type DesktopDevice = "browser" | "laptop" | "monitor";
  * `/images/projects/<id>/cover.png` or `/images/projects/<id>/gallery/01.webp`.
  */
 export type ProjectImages = {
-  /** Main image for cards and highlights; falls back to `desktop`, then `mobile`. */
+  /** Shown on its own, without device frames, in cards and highlights. */
   cover?: string;
   desktop?: string;
+  tablet?: string;
   mobile?: string;
   gallery?: string[];
+};
+
+/**
+ * How the project is presented in cards and highlights. Every option defaults
+ * to whether its image exists, so most projects need none. A device shown
+ * without its screenshot displays a placeholder, and the desktop placeholder
+ * stands in whenever no other device would be shown.
+ */
+export type ProjectMockupOptions = {
+  /** Shows the cover frameless instead of devices; ignored without a cover image. */
+  cover?: boolean;
+  /** Frame of the desktop view (a browser window when `true`), or `false` to leave it out. */
+  desktop?: DesktopDevice | boolean;
+  tablet?: boolean;
+  phone?: boolean;
+  /** Shows the project's address in the devices' browser bars; `true` by default. */
+  showAddress?: boolean;
 };
 
 export type Project = {
@@ -40,8 +58,7 @@ export type Project = {
   summary: string[];
   technologies?: string[];
   images?: ProjectImages;
-  /** Frame around the desktop view, with or without a screenshot; a browser window by default. */
-  device?: DesktopDevice;
+  mockup?: ProjectMockupOptions;
   category: ProjectCategory;
   tags: ProjectTag[];
   featured?: boolean;

@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { ProjectMockup } from "@/features/portfolio/projects/components/ProjectMockup";
 import { getPrimaryProjectUrl } from "@/features/portfolio/projects/lib/projectLinks";
+import { resolveProjectVisual } from "@/features/portfolio/projects/lib/projectVisual";
 import { tw } from "@/lib/tailwind";
 
 // Zooms in slightly while the surrounding `group` is hovered or its link has keyboard focus.
@@ -14,7 +15,7 @@ type ProjectPreviewProps = {
   project: Project;
   /** `next/image` sizes of the stage the preview fills. */
   sizes: string;
-  /** Width and placement of the mockup shown when the project has no cover. */
+  /** Width and placement of the device mockup, when it's shown instead of the cover. */
   mockupClassName?: string;
   priority?: boolean;
   /** Links the preview to the project's public address, when it has one. */
@@ -22,8 +23,8 @@ type ProjectPreviewProps = {
 };
 
 /**
- * The project's main visual, filling a `relative` stage: its cover image when
- * it has one, otherwise its screenshots (or a placeholder) on device mockups.
+ * The project's main visual, filling a `relative` stage: its frameless cover,
+ * or its screens on devices, as resolved from its images and mockup options.
  */
 export function ProjectPreview({
   project,
@@ -32,26 +33,28 @@ export function ProjectPreview({
   priority,
   linked = false,
 }: ProjectPreviewProps) {
-  const cover = project.images?.cover;
+  const visual = resolveProjectVisual(project);
   const url = linked ? getPrimaryProjectUrl(project) : null;
 
-  const preview = cover ? (
-    <Image
-      src={cover}
-      alt=""
-      fill
-      sizes={sizes}
-      priority={priority}
-      className={COVER_CLASSNAME}
-    />
-  ) : (
-    <ProjectMockup
-      project={project}
-      sizes={sizes}
-      priority={priority}
-      className={mockupClassName}
-    />
-  );
+  const preview =
+    visual.kind === "cover" ? (
+      <Image
+        src={visual.src}
+        alt=""
+        fill
+        sizes={sizes}
+        priority={priority}
+        className={COVER_CLASSNAME}
+      />
+    ) : (
+      <ProjectMockup
+        devices={visual.devices}
+        title={project.title}
+        sizes={sizes}
+        priority={priority}
+        className={mockupClassName}
+      />
+    );
 
   if (!url) return preview;
 
