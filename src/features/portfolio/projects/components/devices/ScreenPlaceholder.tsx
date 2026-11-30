@@ -1,10 +1,9 @@
+import type { MockupDevice } from "@/content/projects";
 import { joinClassNames, tw } from "@/lib/tailwind";
-
-type ScreenPlaceholderDevice = "desktop" | "tablet" | "phone";
 
 // Everything inside is sized in `em`, so this one `cqw` font size per device
 // scales the whole skeleton to the device it sits in.
-const DEVICE_SCALES: Record<ScreenPlaceholderDevice, string> = {
+const DEVICE_SCALES: Record<MockupDevice, string> = {
   desktop: tw`text-[1cqw]`,
   tablet: tw`text-[1.7cqw]`,
   phone: tw`text-[2.3cqw]`,
@@ -48,7 +47,7 @@ function Nav({ compact }: { compact: boolean }) {
 type ScreenPlaceholderProps = {
   /** Headlines the skeleton's hero. */
   title: string;
-  device: ScreenPlaceholderDevice;
+  device: MockupDevice;
 };
 
 /**

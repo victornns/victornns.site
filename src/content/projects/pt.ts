@@ -330,7 +330,10 @@ export const ptProjectItems: ProjectInput[] = [
       "SEO",
       "Responsive Design",
     ],
-    mockup: { desktop: "monitor" },
+    images: {
+      desktop: "/images/projects/site-institucional-loopa-digital/desktop.png",
+    },
+    mockup: { desktop: "monitor", scroll: "autoplay" },
     category: "website",
     tags: ["cms", "institutional", "seo", "wordpress"],
   },

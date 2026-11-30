@@ -17,6 +17,10 @@ export type {
 } from "@/content/projects/classifications";
 export type {
   DesktopDevice,
+  DesktopScreenshots,
+  GalleryItem,
+  GalleryMockup,
+  MockupDevice,
   Project,
   ProjectInput,
   ProjectsContent,
@@ -25,6 +29,9 @@ export type {
   ProjectsListingLabels,
   ProjectImages,
   ProjectMockupOptions,
+  ScrollAnimation,
+  ScrollAnimationOptions,
+  ScrollAnimationTrigger,
 } from "@/content/projects/types";
 
 function slugify(value: string): string {

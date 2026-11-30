@@ -8,6 +8,7 @@ import type {
   ProjectMockupOptions,
 } from "@/content/projects";
 import { ProjectPreview } from "@/features/portfolio/projects/components/ProjectPreview";
+import { ProjectGallery } from "@/features/portfolio/projects/drawer/ProjectGallery";
 import type { Locale } from "@/i18n/config";
 import { tw } from "@/lib/tailwind";
 
@@ -19,6 +20,11 @@ export const metadata: Metadata = {
 };
 
 const DESKTOP_DEVICES: DesktopDevice[] = ["browser", "laptop", "monitor"];
+
+const SAMPLE_SCREENSHOT =
+  "/images/projects/site-oficial-galeria-do-rock/desktop.png";
+const FULL_PAGE_SCREENSHOT =
+  "/images/projects/site-institucional-loopa-digital/desktop.png";
 
 const STAGE_SIZES = "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw";
 
@@ -93,6 +99,164 @@ function withAndWithoutAddress(
       mockup: { ...mockup, showAddress: false },
     },
   ];
+}
+
+function buildMultiDesktopGroups(base: Project): VariantGroup[] {
+  return [
+    buildGroup(
+      base,
+      "2 desktops",
+      perDesktopDevice({ desktop: [FULL_PAGE_SCREENSHOT, SAMPLE_SCREENSHOT] }),
+    ),
+    buildGroup(
+      base,
+      "3 desktops",
+      perDesktopDevice({
+        desktop: [
+          FULL_PAGE_SCREENSHOT,
+          SAMPLE_SCREENSHOT,
+          FULL_PAGE_SCREENSHOT,
+        ],
+      }),
+    ),
+    buildGroup(base, "3 desktops · extras", [
+      {
+        label: "autoplay",
+        images: {
+          desktop: [
+            FULL_PAGE_SCREENSHOT,
+            FULL_PAGE_SCREENSHOT,
+            FULL_PAGE_SCREENSHOT,
+          ],
+        },
+        mockup: { scroll: "autoplay" },
+      },
+      {
+        label: "hover · laptop",
+        images: {
+          desktop: [
+            FULL_PAGE_SCREENSHOT,
+            FULL_PAGE_SCREENSHOT,
+            FULL_PAGE_SCREENSHOT,
+          ],
+        },
+        mockup: { desktop: "laptop", scroll: "hover" },
+      },
+      {
+        label: "sem URL · monitor",
+        images: {
+          desktop: [FULL_PAGE_SCREENSHOT, SAMPLE_SCREENSHOT, SAMPLE_SCREENSHOT],
+        },
+        mockup: { desktop: "monitor", showAddress: false },
+      },
+      {
+        label: "com tablet e celular (ignorados)",
+        images: {
+          desktop: [FULL_PAGE_SCREENSHOT, SAMPLE_SCREENSHOT],
+          tablet: SAMPLE_SCREENSHOT,
+          mobile: SAMPLE_SCREENSHOT,
+        },
+      },
+    ]),
+  ];
+}
+
+function buildGalleryProject(base: Project): Project {
+  const fullPage = FULL_PAGE_SCREENSHOT;
+  const sample = SAMPLE_SCREENSHOT;
+
+  return {
+    ...base,
+    images: {
+      gallery: [
+        sample,
+        {
+          images: { desktop: fullPage },
+          mockup: { desktop: "laptop", scroll: "hover" },
+        },
+        {
+          wide: true,
+          images: { desktop: [fullPage, sample, fullPage] },
+          mockup: { desktop: "browser" },
+        },
+        {
+          images: { tablet: sample, mobile: sample },
+          mockup: { scroll: "autoplay" },
+        },
+        { images: { cover: sample } },
+        {
+          wide: true,
+          images: { desktop: fullPage, tablet: fullPage, mobile: fullPage },
+          mockup: { desktop: "monitor", scroll: "autoplay" },
+        },
+        { images: {}, mockup: { desktop: "laptop" } },
+      ],
+    },
+  };
+}
+
+function buildScrollGroup(base: Project, fullPage: string): VariantGroup {
+  const screens: ProjectImages = {
+    desktop: fullPage,
+    tablet: fullPage,
+    mobile: fullPage,
+  };
+
+  return buildGroup(base, "Scroll animation", [
+    {
+      label: "browser · autoplay",
+      images: { desktop: fullPage },
+      mockup: { scroll: "autoplay" },
+    },
+    {
+      label: "laptop · hover",
+      images: { desktop: fullPage },
+      mockup: { desktop: "laptop", scroll: "hover" },
+    },
+    {
+      label: "monitor · autoplay, returnToTop: jump",
+      images: { desktop: fullPage },
+      mockup: {
+        desktop: "monitor",
+        scroll: { trigger: "autoplay", returnToTop: "jump" },
+      },
+    },
+    {
+      label: "tablet · speed: 1.2",
+      images: { tablet: fullPage },
+      mockup: { scroll: { trigger: "autoplay", speed: 1.2 } },
+    },
+    {
+      label: "celular · duration: 8s",
+      images: { mobile: fullPage },
+      mockup: { scroll: { trigger: "autoplay", duration: 8 } },
+    },
+    {
+      label: "repeat: 1, returnToTop: none",
+      images: { desktop: fullPage },
+      mockup: {
+        desktop: "laptop",
+        scroll: { trigger: "autoplay", repeat: 1, returnToTop: "none" },
+      },
+    },
+    {
+      label: "por dispositivo (desktop autoplay, tablet hover, celular off)",
+      images: screens,
+      mockup: {
+        scroll: { desktop: "autoplay", tablet: "hover", phone: "disabled" },
+      },
+    },
+    {
+      label: "todos · hover",
+      images: screens,
+      mockup: { desktop: "monitor", scroll: "hover" },
+    },
+    {
+      label: "imagem convencional (sem rolagem)",
+      images: { desktop: SAMPLE_SCREENSHOT },
+      mockup: { desktop: "laptop", scroll: "autoplay" },
+    },
+  ]);
 }
 
 function buildVariantGroups(base: Project, sample: string): VariantGroup[] {
@@ -209,9 +373,11 @@ export default async function MockupsPage({ params }: PageProps) {
 
   const { locale } = await params;
   const projects = getContent(locale).projects.items;
-  const sample = projects.find((project) => project.images?.desktop)?.images
-    ?.desktop;
-  const variantGroups = sample ? buildVariantGroups(projects[0], sample) : [];
+  const variantGroups = [
+    ...buildMultiDesktopGroups(projects[0]),
+    buildScrollGroup(projects[0], FULL_PAGE_SCREENSHOT),
+    ...buildVariantGroups(projects[0], SAMPLE_SCREENSHOT),
+  ];
 
   const projectGroup: VariantGroup = {
     title: "Projetos",
@@ -235,6 +401,16 @@ export default async function MockupsPage({ params }: PageProps) {
       {variantGroups.map((group) => (
         <MockupGrid key={group.title} {...group} />
       ))}
+
+      <section className="flex max-w-3xl flex-col gap-6">
+        <h2 className="text-wide-tracking text-lg font-bold">
+          <span aria-hidden="true">{"//"}</span> Galeria interna
+        </h2>
+        <ProjectGallery
+          label="Galeria"
+          project={buildGalleryProject(projects[0])}
+        />
+      </section>
 
       <MockupGrid {...projectGroup} />
     </main>

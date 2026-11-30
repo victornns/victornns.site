@@ -118,11 +118,7 @@ export function ProjectDetailsDrawer({
             />
           </div>
 
-          <ProjectGallery
-            label={labels.gallery}
-            projectTitle={activeProject.title}
-            images={activeProject.images?.gallery}
-          />
+          <ProjectGallery label={labels.gallery} project={activeProject} />
         </div>
 
         <ProjectActions

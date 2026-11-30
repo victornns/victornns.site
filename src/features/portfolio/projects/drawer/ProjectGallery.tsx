@@ -1,37 +1,78 @@
 import Image from "next/image";
 
-type ProjectGalleryProps = {
-  label: string;
-  projectTitle: string;
-  images?: string[];
-};
+import type { GalleryMockup, Project } from "@/content/projects";
+import { ProjectPreview } from "@/features/portfolio/projects/components/ProjectPreview";
+import { joinClassNames, tw } from "@/lib/tailwind";
 
 const GALLERY_IMAGE_SIZES =
   "(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 90vw";
 
-export function ProjectGallery({
-  label,
-  projectTitle,
-  images,
-}: ProjectGalleryProps) {
-  if (!images?.length) return null;
+// The drawer panel is 90vw, then 70vw from `md` and 50vw from `lg`.
+const WIDE_IMAGE_SIZES =
+  "(min-width: 1024px) 50vw, (min-width: 768px) 70vw, 90vw";
+
+// Taller than 16:9 so compositions of several devices fit, with room around them.
+const WIDE_STAGE_CLASSNAME = tw`aspect-[4/3] sm:col-span-2 sm:aspect-[3/2]`;
+
+const STAGE_CLASSNAME = tw`group relative flex items-center justify-center overflow-hidden bg-neutral-100`;
+
+type ProjectGalleryProps = {
+  label: string;
+  project: Project;
+};
+
+/** The project as the gallery entry shows it: its own images and mockup options, keeping the title and links. */
+function getMockupProject(project: Project, item: GalleryMockup): Project {
+  return { ...project, images: item.images, mockup: item.mockup };
+}
+
+export function ProjectGallery({ label, project }: ProjectGalleryProps) {
+  const items = project.images?.gallery;
+  if (!items?.length) return null;
 
   return (
     <section className="space-y-4">
       <h3 className="text-wide-tracking text-xs text-muted">{label}</h3>
 
       <ul className="grid gap-4 sm:grid-cols-2">
-        {images.map((src, index) => (
-          <li key={src} className="relative aspect-[4/3] bg-neutral-100">
-            <Image
-              src={src}
-              alt={`${projectTitle} (${index + 1}/${images.length})`}
-              fill
-              sizes={GALLERY_IMAGE_SIZES}
-              className="object-contain"
-            />
-          </li>
-        ))}
+        {items.map((item, index) => {
+          const description = `${project.title} (${index + 1}/${items.length})`;
+
+          if (typeof item === "string") {
+            return (
+              <li
+                key={item}
+                className={joinClassNames(STAGE_CLASSNAME, "aspect-[4/3]")}
+              >
+                <Image
+                  src={item}
+                  alt={description}
+                  fill
+                  sizes={GALLERY_IMAGE_SIZES}
+                  className="object-contain"
+                />
+              </li>
+            );
+          }
+
+          return (
+            <li
+              key={index}
+              role="img"
+              aria-label={description}
+              className={joinClassNames(
+                STAGE_CLASSNAME,
+                item.wide ? WIDE_STAGE_CLASSNAME : "aspect-[4/3]",
+              )}
+            >
+              <ProjectPreview
+                project={getMockupProject(project, item)}
+                sizes={item.wide ? WIDE_IMAGE_SIZES : GALLERY_IMAGE_SIZES}
+                mockupClassName={item.wide ? "w-4/5 sm:w-3/5" : "w-11/12"}
+              />
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
