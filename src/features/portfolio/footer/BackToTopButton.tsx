@@ -12,7 +12,7 @@ export function BackToTopButton({ label }: BackToTopButtonProps) {
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => window.scrollTo({ top: 0 })}
       className={BUTTON_CLASSNAME}
     >
       {label} <span aria-hidden="true">↑</span>

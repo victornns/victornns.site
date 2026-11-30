@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getActiveSectionId } from "@/features/portfolio/navbar/lib/sectionScroll";
 import type { Locale } from "@/i18n/config";
@@ -21,58 +21,75 @@ export function useActiveSection(locale: Locale) {
   // resulting smooth scroll passes through other sections' zones on the way
   // to its target, and live scroll-spy updates would otherwise flip the
   // active link back and forth before settling on the right one.
-  const suppressScrollSpyRef = useRef(false);
-  const scrollFrameRef = useRef<number | null>(null);
-  const scrollIdleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const isFollowingClickRef = useRef(false);
+  const settleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const syncActiveSection = useCallback(() => {
+    setActiveSectionId(getActiveSectionId(locale));
+  }, [locale]);
+
+  // Once scrolling settles, resume following the real scroll position — this
+  // is what lifts the click hold above. Also armed by the click itself, so
+  // the hold is lifted even when the click doesn't scroll at all.
+  const scheduleSettle = useCallback(() => {
+    if (settleTimeoutRef.current !== null) {
+      clearTimeout(settleTimeoutRef.current);
+    }
+    settleTimeoutRef.current = setTimeout(() => {
+      settleTimeoutRef.current = null;
+      isFollowingClickRef.current = false;
+      syncActiveSection();
+    }, SCROLL_IDLE_MS);
+  }, [syncActiveSection]);
 
   useEffect(() => {
-    function recomputeActiveSection() {
-      scrollFrameRef.current = null;
-      setActiveSectionId(getActiveSectionId(locale));
+    let frame: number | null = null;
+
+    function syncOnNextFrame() {
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        syncActiveSection();
+      });
     }
 
     function handleScroll() {
-      if (scrollIdleTimeoutRef.current !== null) {
-        clearTimeout(scrollIdleTimeoutRef.current);
-      }
-      // Once scrolling actually settles, resume following the real scroll
-      // position — this is what lifts the suppression above.
-      scrollIdleTimeoutRef.current = setTimeout(() => {
-        suppressScrollSpyRef.current = false;
-        recomputeActiveSection();
-      }, SCROLL_IDLE_MS);
-
-      if (suppressScrollSpyRef.current) {
-        return;
-      }
-
-      if (scrollFrameRef.current === null) {
-        scrollFrameRef.current = requestAnimationFrame(recomputeActiveSection);
+      scheduleSettle();
+      if (!isFollowingClickRef.current) {
+        syncOnNextFrame();
       }
     }
 
-    recomputeActiveSection();
+    // A click on another page's section link lands here mid-hold: syncing
+    // right away would replace the clicked section with whatever is in view
+    // before the scroll to it has started.
+    if (isFollowingClickRef.current) {
+      scheduleSettle();
+    } else {
+      syncActiveSection();
+    }
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
-      if (scrollFrameRef.current !== null) {
-        cancelAnimationFrame(scrollFrameRef.current);
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
       }
-      if (scrollIdleTimeoutRef.current !== null) {
-        clearTimeout(scrollIdleTimeoutRef.current);
+      if (settleTimeoutRef.current !== null) {
+        clearTimeout(settleTimeoutRef.current);
+        settleTimeoutRef.current = null;
       }
     };
-  }, [locale, pathname]);
+  }, [pathname, syncActiveSection, scheduleSettle]);
 
   /** Marks a section active right away (e.g. when its navbar link is clicked), holding that state until the resulting scroll settles. */
   function markActive(sectionId: SectionId) {
-    suppressScrollSpyRef.current = true;
+    isFollowingClickRef.current = true;
     setActiveSectionId(sectionId);
+    scheduleSettle();
   }
 
   return { activeSectionId, markActive };

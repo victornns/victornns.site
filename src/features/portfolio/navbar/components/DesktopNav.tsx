@@ -17,8 +17,6 @@ const DESKTOP_SECONDARY_LINK_CLASSNAME = tw`relative inline-block py-3 text-sm l
 
 const DESKTOP_SECONDARY_LINK_ACTIVE_CLASSNAME = tw`text-black after:scale-100`;
 
-const BRANCH_SEPARATOR_CLASSNAME = tw`relative h-4 w-px bg-neutral-300 after:absolute after:left-full after:top-1/2 after:h-px after:w-1.5 after:bg-neutral-300`;
-
 function NavSeparator({
   previous,
   item,
@@ -34,32 +32,24 @@ function NavSeparator({
     return <li aria-hidden="true" className="h-4 w-px bg-neutral-300" />;
   }
 
-  if (previous.level === "primary") {
-    return <li aria-hidden="true" className={BRANCH_SEPARATOR_CLASSNAME} />;
-  }
-
-  if (previous.level === "secondary") {
-    return (
-      <li aria-hidden="true" className="text-sm text-muted">
-        ·
-      </li>
-    );
-  }
-
-  return null;
+  return (
+    <li aria-hidden="true" className="text-sm text-muted">
+      ·
+    </li>
+  );
 }
 
 type DesktopNavProps = {
   locale: Locale;
   items: NavbarItem[];
-  activeItemId: NavbarItemId | null;
+  activeItemIds: NavbarItemId[];
   onNavigate: (item: NavbarItem) => void;
 };
 
 export function DesktopNav({
   locale,
   items,
-  activeItemId,
+  activeItemIds,
   onNavigate,
 }: DesktopNavProps) {
   return (
@@ -84,7 +74,7 @@ export function DesktopNav({
                       ? DESKTOP_LINK_ACTIVE_CLASSNAME
                       : DESKTOP_SECONDARY_LINK_ACTIVE_CLASSNAME
                   }
-                  isActive={item.id === activeItemId}
+                  isActive={activeItemIds.includes(item.id)}
                   onNavigate={() => onNavigate(item)}
                 />
               </li>

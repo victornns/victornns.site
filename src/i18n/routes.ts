@@ -57,6 +57,16 @@ export function getPagePath(locale: Locale, pageId: PageId): string {
   return getLocalizedPath(locale, pageSlugs[locale][pageId]);
 }
 
+/** Whether `pathname` is the page itself or one of its subpaths (e.g. a project under the projects page). */
+export function isWithinPage(
+  locale: Locale,
+  pageId: PageId,
+  pathname: string,
+): boolean {
+  const pagePath = getPagePath(locale, pageId);
+  return pathname === pagePath || pathname.startsWith(`${pagePath}/`);
+}
+
 export function getPageUrl(locale: Locale, pageId: PageId): string {
   return getLocalizedUrl(locale, pageSlugs[locale][pageId]);
 }

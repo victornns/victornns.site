@@ -2,6 +2,8 @@ import type { Locale } from "@/i18n/config";
 
 export type About = {
   title: string;
+  /** Navbar label for the first section of the About page. */
+  overviewLabel: string;
   /** Professional role shown under the name, on two lines. */
   role: {
     title: string;
@@ -30,6 +32,7 @@ export const PROFILE_NAME = {
 export const aboutContent: Record<Locale, About> = {
   pt: {
     title: "Sobre",
+    overviewLabel: "Visão geral",
     role: {
       title: "Senior Frontend Engineer",
       subtitle: "com experiência full-stack",
@@ -59,6 +62,7 @@ export const aboutContent: Record<Locale, About> = {
   },
   en: {
     title: "About",
+    overviewLabel: "Overview",
     role: {
       title: "Senior Frontend Engineer",
       subtitle: "with full-stack experience",

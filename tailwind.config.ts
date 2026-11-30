@@ -19,9 +19,9 @@ export default {
       },
       zIndex: {
         // Stacking order (low to high): fixed navbar, then a drawer's
-        // overlay/content, then the mobile menu toggle button (so it stays
-        // usable as the menu's own close control above the drawer it
-        // opens), then an "elevated" drawer (one with its own close
+        // overlay/content, then the mobile menu toggle button (so its
+        // animated X stays visible above the drawer it opens, over the
+        // drawer's own close button), then an "elevated" drawer (one with its own close
         // button, e.g. project details) that doesn't need the toggle
         // showing through on top of it.
         navbar: "30",

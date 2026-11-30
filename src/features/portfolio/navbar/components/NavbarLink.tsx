@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 
-import {
-  isSamePageTopLink,
-  scrollToTopOfPage,
-} from "@/features/portfolio/navbar/lib/pageTopScroll";
+import { scrollToTopIfSamePage } from "@/features/portfolio/navbar/lib/pageTopScroll";
 import type { NavbarItem } from "@/features/portfolio/navbar/model";
 import { isPlainLeftClick } from "@/lib/navigation";
 import { joinClassNames } from "@/lib/tailwind";
@@ -29,23 +26,21 @@ export function NavbarLink({
   isActive = false,
   onNavigate,
 }: NavbarLinkProps) {
+  const currentKind = item.level === "primary" ? "page" : "location";
+
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (!isPlainLeftClick(event)) {
       return;
     }
 
-    if (isSamePageTopLink(item.href)) {
-      event.preventDefault();
-      scrollToTopOfPage(item.href);
-    }
-
+    scrollToTopIfSamePage(event, item.href);
     onNavigate?.();
   }
 
   return (
     <Link
       href={item.href}
-      aria-current={isActive ? "location" : undefined}
+      aria-current={isActive ? currentKind : undefined}
       className={joinClassNames(className, isActive && activeClassName)}
       onClick={handleClick}
     >

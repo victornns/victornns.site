@@ -8,14 +8,9 @@ import { DesktopNav } from "@/features/portfolio/navbar/components/DesktopNav";
 import { MenuToggleButton } from "@/features/portfolio/navbar/components/mobile/MenuToggleButton";
 import { MobileMenuDrawer } from "@/features/portfolio/navbar/components/mobile/MobileMenuDrawer";
 import { useMobileMenu } from "@/features/portfolio/navbar/components/mobile/useMobileMenu";
-import {
-  isSamePageTopLink,
-  scrollToTopOfPage,
-} from "@/features/portfolio/navbar/lib/pageTopScroll";
-import type {
-  NavbarItem,
-  NavbarItemId,
-} from "@/features/portfolio/navbar/model";
+import { getActiveNavbarItemIds } from "@/features/portfolio/navbar/lib/activeNavbarItems";
+import { scrollToTopIfSamePage } from "@/features/portfolio/navbar/lib/pageTopScroll";
+import type { NavbarItem } from "@/features/portfolio/navbar/model";
 import { useActiveSection } from "@/features/portfolio/navbar/useActiveSection";
 import { useLocationHash } from "@/features/portfolio/navbar/useLocationHash";
 import { LocaleSwitchLinks } from "@/features/portfolio/ui/LocaleSwitchLinks";
@@ -27,8 +22,9 @@ import { joinClassNames, tw } from "@/lib/tailwind";
 
 import type { MouseEvent } from "react";
 
-// Fixed height instead of padding, so the toggle button (which shares this
-// same height) can center itself with flexbox no matter the value.
+// Fixed height instead of padding, so the toggle button and the mobile menu's
+// close button (which share this same height) can center themselves with
+// flexbox no matter the value.
 const NAVBAR_ROW_HEIGHT_CLASSNAME = tw`h-12 lg:h-16`;
 
 type NavbarProps = {
@@ -44,28 +40,26 @@ export function Navbar({ locale, items, labels }: NavbarProps) {
   const mobileMenu = useMobileMenu();
   const { activeSectionId, markActive } = useActiveSection(locale);
 
-  const projectsPath = getPagePath(locale, "projects");
-  const isProjectsPage =
-    pathname === projectsPath || pathname.startsWith(`${projectsPath}/`);
-  const activeItemId: NavbarItemId | null = isProjectsPage
-    ? "projects"
-    : activeSectionId;
+  const aboutPath = getPagePath(locale, "about");
+  const activeItemIds = getActiveNavbarItemIds(items, {
+    locale,
+    pathname,
+    activeSectionId,
+  });
 
   function handleNavigate(item: NavbarItem) {
-    if (item.id !== "projects") {
-      markActive(item.id);
+    if (item.level === "secondary") {
+      markActive(item.sectionId);
     }
     setHash(new URL(item.href, window.location.href).hash);
   }
 
   function handleLogoClick(event: MouseEvent<HTMLAnchorElement>) {
-    const logoHref = getPagePath(locale, "about");
-    if (!isPlainLeftClick(event) || !isSamePageTopLink(logoHref)) {
+    if (!isPlainLeftClick(event)) {
       return;
     }
 
-    event.preventDefault();
-    scrollToTopOfPage(logoHref);
+    scrollToTopIfSamePage(event, aboutPath);
     setHash("");
   }
 
@@ -83,7 +77,7 @@ export function Navbar({ locale, items, labels }: NavbarProps) {
         >
           <div className="flex items-center gap-4">
             <Link
-              href={getPagePath(locale, "about")}
+              href={aboutPath}
               onClick={handleLogoClick}
               className="text-wide-tracking shrink-0 text-xs font-semibold leading-none sm:text-base"
             >
@@ -100,7 +94,7 @@ export function Navbar({ locale, items, labels }: NavbarProps) {
           <DesktopNav
             locale={locale}
             items={items}
-            activeItemId={activeItemId}
+            activeItemIds={activeItemIds}
             onNavigate={handleNavigate}
           />
         </div>
@@ -120,12 +114,13 @@ export function Navbar({ locale, items, labels }: NavbarProps) {
         open={mobileMenu.isOpen}
         onOpenChange={mobileMenu.setIsOpen}
         items={items}
-        activeItemId={activeItemId}
+        activeItemIds={activeItemIds}
         onNavigate={handleNavigate}
         labels={labels}
         locale={locale}
         localeHref={localeHref}
         skipEnterAnimation={mobileMenu.skipEnterAnimation}
+        closeButtonClassName={NAVBAR_ROW_HEIGHT_CLASSNAME}
       />
     </header>
   );

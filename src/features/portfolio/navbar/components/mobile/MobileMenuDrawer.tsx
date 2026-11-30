@@ -1,6 +1,11 @@
 "use client";
 
 import type { NavbarLabels } from "@/content/navbar";
+import {
+  MENU_TOGGLE_POSITION_CLASSNAME,
+  MOBILE_MENU_CLOSE_MARKER_CLASSNAME,
+  MOBILE_MENU_DRAWER_ID,
+} from "@/features/portfolio/navbar/components/mobile/mobileMenuLayout";
 import { NavbarLink } from "@/features/portfolio/navbar/components/NavbarLink";
 import { ResumeButton } from "@/features/portfolio/navbar/components/ResumeButton";
 import type {
@@ -10,9 +15,10 @@ import type {
 import { Drawer } from "@/features/portfolio/ui/drawer/Drawer";
 import { LocaleSwitchLinks } from "@/features/portfolio/ui/LocaleSwitchLinks";
 import type { Locale } from "@/i18n/config";
-import { tw } from "@/lib/tailwind";
+import { joinClassNames, tw } from "@/lib/tailwind";
 
-export const MOBILE_MENU_DRAWER_ID = "mobile-menu-drawer";
+// Its icon is hidden: the menu toggle's X is drawn right over it.
+const CLOSE_BUTTON_CLASSNAME = tw`[&>span]:invisible`;
 
 const MOBILE_LINK_CLASSNAME = tw`flex items-center justify-between border-b py-4 leading-none transition hover:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black`;
 
@@ -24,24 +30,27 @@ type MobileMenuDrawerProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   items: NavbarItem[];
-  activeItemId: NavbarItemId | null;
+  activeItemIds: NavbarItemId[];
   onNavigate: (item: NavbarItem) => void;
   labels: NavbarLabels;
   locale: Locale;
   localeHref: Record<Locale, string>;
   skipEnterAnimation?: boolean;
+  /** The navbar row height, shared with the menu toggle so the close button covers it exactly. */
+  closeButtonClassName: string;
 };
 
 export function MobileMenuDrawer({
   open,
   onOpenChange,
   items,
-  activeItemId,
+  activeItemIds,
   onNavigate,
   labels,
   locale,
   localeHref,
   skipEnterAnimation,
+  closeButtonClassName,
 }: MobileMenuDrawerProps) {
   function closeDrawer() {
     onOpenChange(false);
@@ -55,7 +64,12 @@ export function MobileMenuDrawer({
       title={labels.menu}
       closeLabel={labels.closeMenu}
       contentClassName={tw`max-w-sm pt-20 [--drawer-panel-width:82vw]`}
-      showCloseButton={false}
+      closeButtonClassName={joinClassNames(
+        MENU_TOGGLE_POSITION_CLASSNAME,
+        closeButtonClassName,
+        CLOSE_BUTTON_CLASSNAME,
+        MOBILE_MENU_CLOSE_MARKER_CLASSNAME,
+      )}
       skipEnterAnimation={skipEnterAnimation}
     >
       <div className="flex min-h-full flex-col gap-10">
@@ -86,7 +100,7 @@ export function MobileMenuDrawer({
                       : MOBILE_SECONDARY_LINK_CLASSNAME
                   }
                   activeClassName={MOBILE_LINK_ACTIVE_CLASSNAME}
-                  isActive={item.id === activeItemId}
+                  isActive={activeItemIds.includes(item.id)}
                   onNavigate={() => {
                     closeDrawer();
                     onNavigate(item);
