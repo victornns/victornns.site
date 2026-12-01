@@ -73,7 +73,7 @@ function getScreen(
 
   return {
     pages: getScreenPages(screenshot),
-    animation: resolveScreenAnimation(project.mockup?.scroll, device),
+    animation: resolveScreenAnimation(project.mockup?.animation, device),
   };
 }
 
@@ -116,4 +116,13 @@ export function resolveProjectVisual(project: Project): ProjectVisual {
   }
 
   return { kind: "devices", devices: resolveDevices(project) };
+}
+
+/** Whether any of the visual's screens is set to animate. */
+export function hasAnimatedScreen(visual: ProjectVisual): boolean {
+  if (visual.kind === "cover") return false;
+
+  const { desktop, tablet, phone } = visual.devices;
+  const screens = [...(desktop?.screens ?? []), tablet, phone];
+  return screens.some((screen) => screen?.animation && screen.pages.length);
 }

@@ -1,102 +1,49 @@
-import { useEffect, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 import type { ScreenPage } from "@/content/projects";
-import type { ScreenAnimationConfig } from "@/features/portfolio/projects/lib/screenAnimation/config";
 import {
-  buildScreenScript,
-  type ScreenMetrics,
-} from "@/features/portfolio/projects/lib/screenAnimation/script";
+  isStill,
+  loadPages,
+  measureScreen,
+} from "@/features/portfolio/projects/components/screenAnimation/loadScreen";
+import { getPageImages } from "@/features/portfolio/projects/components/screenAnimation/screenDom";
+import { useScreenMotion } from "@/features/portfolio/projects/components/screenAnimation/ScreenMotionControl";
+import { ScreenPlayback } from "@/features/portfolio/projects/components/screenAnimation/screenPlayback";
+import {
+  useCanHover,
+  usePrefersReducedMotion,
+} from "@/features/portfolio/projects/components/screenAnimation/useMediaQuery";
+import type { ScreenAnimationConfig } from "@/features/portfolio/projects/lib/screenAnimation/config";
+import { buildScreenScript } from "@/features/portfolio/projects/lib/screenAnimation/script";
 import { compileScreenTimeline } from "@/features/portfolio/projects/lib/screenAnimation/timeline";
-
-const TRACK_ATTRIBUTE = "data-screen-track";
-const PAGE_IMAGE_ATTRIBUTE = "data-screen-page";
-
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const HOVER_QUERY = "(hover: hover)";
 
 /** Share of the screen that must be in the viewport for it to play. */
 const VISIBILITY_THRESHOLD = 0.2;
-/** Overflow below this share of the screen's height isn't worth scrolling. */
-const MIN_SCROLL_RATIO = 0.15;
-
-const REWIND_DURATION = 700;
-const REWIND_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
-
-/** Marks an element as the one a timeline track animates. */
-export function screenTrackProps(id: string) {
-  return { [TRACK_ATTRIBUTE]: id };
-}
-
-/** Marks an image as one of the screen's pages, measured for scrolling. */
-export const SCREEN_PAGE_IMAGE_PROPS = { [PAGE_IMAGE_ATTRIBUTE]: "" };
-
-function useMatchesMedia(query: string, serverValue: boolean): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const media = window.matchMedia(query);
-      media.addEventListener("change", onChange);
-      return () => media.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(query).matches,
-    () => serverValue,
-  );
-}
-
-/** The screen's and its pages' rendered sizes, or `undefined` until every page has loaded. */
-function measure(
-  screen: HTMLElement,
-  images: HTMLImageElement[],
-): ScreenMetrics | undefined {
-  const { clientWidth: width, clientHeight: height } = screen;
-  const isLoaded = images.every(
-    (image) => image.complete && image.naturalHeight > 0,
-  );
-  if (!width || !height || !isLoaded) return undefined;
-
-  return {
-    width,
-    height,
-    pages: images.map(({ offsetHeight }) => {
-      const overflow = offsetHeight - height;
-      return {
-        height: offsetHeight,
-        distance: overflow < height * MIN_SCROLL_RATIO ? 0 : overflow,
-      };
-    }),
-  };
-}
-
-/** A single page with nothing to scroll has nothing to show either. */
-function isStill({ pages }: ScreenMetrics): boolean {
-  return pages.length === 1 && pages[0].distance === 0;
-}
-
-function readAnimatedProps(element: Element): Keyframe {
-  const { opacity, transform } = getComputedStyle(element);
-  return { opacity, transform };
-}
-
-function getTarget(animation: Animation): Element | null {
-  return (animation.effect as KeyframeEffect | null)?.target ?? null;
-}
 
 /**
- * Plays the screen's browsing, as scripted from its pages and measured
- * sizes, with every track driven together as one timeline. It plays only
- * while the screen is in view, never with reduced motion, and a hover
- * trigger plays on its own where nothing can hover.
+ * Plays the screen's browsing, scripted from its pages and measured sizes.
+ * It plays only while the screen is in view and not paused by the visitor,
+ * never with reduced motion, and a hover trigger plays on its own where
+ * nothing can hover.
  */
 export function useScreenAnimation(
   screenRef: RefObject<HTMLElement | null>,
   pages: ScreenPage[],
   config: ScreenAnimationConfig,
 ) {
-  // Unknown until hydrated, so it starts out still.
-  const prefersReducedMotion = useMatchesMedia(REDUCED_MOTION_QUERY, true);
-  const canHover = useMatchesMedia(HOVER_QUERY, false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const canHover = useCanHover();
+  const { isPaused: isPausedByVisitor, registerPlayback } = useScreenMotion();
+  const isPausedRef = useRef(isPausedByVisitor);
+  const syncRef = useRef<() => void>(undefined);
   // Parents may rebuild these objects on every render; the animation only
   // restarts when their content changes.
   const scriptKey = JSON.stringify({ pages, config });
+
+  useEffect(() => {
+    isPausedRef.current = isPausedByVisitor;
+    syncRef.current?.();
+  }, [isPausedByVisitor]);
 
   useEffect(() => {
     const screen = screenRef.current;
@@ -106,137 +53,72 @@ export function useScreenAnimation(
       pages: ScreenPage[];
       config: ScreenAnimationConfig;
     };
-    const images = [
-      ...screen.querySelectorAll<HTMLImageElement>(
-        `img[${PAGE_IMAGE_ATTRIBUTE}]`,
-      ),
-    ];
+    const images = getPageImages(screen);
     const playsOnHover = config.trigger === "hover" && canHover;
     const resetsOnLeave = config.onLeave === "reset";
     // Hover and focus follow the surrounding `group`, as the mockup's CSS
     // hover effects do: a card's stretched link covers the mockup itself.
     const hoverTarget = screen.closest(".group") ?? screen;
 
-    let animations: Animation[] = [];
-    let rewinds: Animation[] = [];
-    let passDuration = 0;
-    let firstMoveAt = 0;
+    let playback: ScreenPlayback | undefined;
+    let unregisterPlayback: (() => void) | undefined;
     let measuredSize = "";
+    let latestBuild = 0;
     let isVisible = false;
-    let isEngaged = !playsOnHover;
+    // Already engaged when this restarts under a pointer that hasn't moved.
+    let isEngaged = !playsOnHover || hoverTarget.matches(":hover");
 
-    function seek(time: number) {
-      animations.forEach((animation) => {
-        animation.currentTime = time;
-      });
+    function sync() {
+      playback?.setPlaying(isVisible && isEngaged && !isPausedRef.current);
     }
+    syncRef.current = sync;
 
-    function syncPlayback() {
-      const shouldPlay = isVisible && isEngaged;
-      animations.forEach((animation) =>
-        shouldPlay ? animation.play() : animation.pause(),
-      );
-    }
+    async function build() {
+      const buildId = ++latestBuild;
+      const isLoaded = await loadPages(images);
+      if (buildId !== latestBuild || !isLoaded) return;
 
-    function getPassProgress(): number {
-      const time = Number(animations[0]?.currentTime ?? 0);
-      return passDuration > 0 ? (time % passDuration) / passDuration : 0;
-    }
-
-    function cancelRewinds() {
-      rewinds.forEach((rewind) => rewind.cancel());
-      rewinds = [];
-    }
-
-    function cancelAll() {
-      cancelRewinds();
-      animations.forEach((animation) => animation.cancel());
-      animations = [];
-    }
-
-    function build() {
-      const metrics = measure(screen!, images);
-      if (!metrics) return;
-
+      const metrics = measureScreen(screen!, images);
       const size = JSON.stringify(metrics);
-      if (size === measuredSize) return;
+      if (!metrics || size === measuredSize) return;
       measuredSize = size;
 
-      const progress = getPassProgress();
-      cancelAll();
+      const progress = playback?.progress ?? 0;
+      stopPlayback();
       if (isStill(metrics)) return;
 
       const script = buildScreenScript(metrics, pages, config);
-      const timeline = compileScreenTimeline(script, config, pages.length);
-      passDuration = timeline.duration;
-      firstMoveAt = timeline.firstMoveAt;
-
-      animations = Object.entries(timeline.tracks).flatMap(
-        ([id, keyframes]) => {
-          const element = screen!.querySelector(`[${TRACK_ATTRIBUTE}="${id}"]`);
-          if (!element) return [];
-
-          const animation = element.animate(keyframes, {
-            duration: timeline.duration,
-            iterations: timeline.iterations,
-            fill: "both",
-          });
-          animation.pause();
-          return [animation];
-        },
+      playback = new ScreenPlayback(
+        screen!,
+        compileScreenTimeline(script, config, pages.length),
       );
-
-      seek(progress * passDuration);
-      syncPlayback();
+      playback.seekToProgress(progress);
+      unregisterPlayback = registerPlayback();
+      sync();
     }
 
-    /** Eases every element from where it is back to how the pass starts. */
-    function rewind() {
-      const targets = animations.map(getTarget);
-      const current = targets.map(
-        (target) => target && readAnimatedProps(target),
-      );
-
-      animations.forEach((animation) => animation.pause());
-      seek(0);
-
-      rewinds = targets.flatMap((target, index) => {
-        const from = current[index];
-        if (!target || !from) return [];
-
-        const to = readAnimatedProps(target);
-        const isUnchanged =
-          from.opacity === to.opacity && from.transform === to.transform;
-        if (isUnchanged) return [];
-
-        return [
-          target.animate([from, to], {
-            duration: REWIND_DURATION,
-            easing: REWIND_EASING,
-          }),
-        ];
-      });
+    function stopPlayback() {
+      playback?.cancel();
+      playback = undefined;
+      unregisterPlayback?.();
+      unregisterPlayback = undefined;
     }
 
     function engage() {
       if (isEngaged) return;
       isEngaged = true;
-      cancelRewinds();
-      // Skips the look at the top so the hover answers right away.
-      const isAtStart = Number(animations[0]?.currentTime ?? 0) === 0;
-      if (resetsOnLeave || isAtStart) seek(firstMoveAt);
-      syncPlayback();
+      if (resetsOnLeave || playback?.isAtStart) playback?.startAtFirstMove();
+      sync();
     }
 
     function release() {
       if (!isEngaged) return;
       isEngaged = false;
-      if (resetsOnLeave) rewind();
-      else syncPlayback();
+      if (resetsOnLeave) playback?.rewind();
+      else sync();
     }
 
-    function handleFocusIn(event: Event) {
-      const { target } = event;
+    function handleFocusIn({ target }: Event) {
       if (target instanceof Element && target.matches(":focus-visible")) {
         engage();
       }
@@ -247,17 +129,14 @@ export function useScreenAnimation(
       if (!hoverTarget.contains(relatedTarget as Node | null)) release();
     }
 
-    const resizeObserver = new ResizeObserver(build);
+    const resizeObserver = new ResizeObserver(() => void build());
     resizeObserver.observe(screen);
-    images.forEach((image) => {
-      resizeObserver.observe(image);
-      image.addEventListener("load", build);
-    });
+    images.forEach((image) => resizeObserver.observe(image));
 
     const intersectionObserver = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        syncPlayback();
+        sync();
       },
       { threshold: VISIBILITY_THRESHOLD },
     );
@@ -271,14 +150,15 @@ export function useScreenAnimation(
     }
 
     return () => {
+      latestBuild += 1;
+      syncRef.current = undefined;
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      images.forEach((image) => image.removeEventListener("load", build));
       hoverTarget.removeEventListener("pointerenter", engage);
       hoverTarget.removeEventListener("pointerleave", release);
       hoverTarget.removeEventListener("focusin", handleFocusIn);
       hoverTarget.removeEventListener("focusout", handleFocusOut);
-      cancelAll();
+      stopPlayback();
     };
-  }, [screenRef, scriptKey, prefersReducedMotion, canHover]);
+  }, [screenRef, scriptKey, prefersReducedMotion, canHover, registerPlayback]);
 }

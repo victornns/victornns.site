@@ -33,9 +33,9 @@ export type {
   ScreenFlow,
   ScreenPage,
   Screenshot,
-  ScrollAnimation,
-  ScrollAnimationOptions,
-  ScrollAnimationTrigger,
+  ScreenAnimation,
+  ScreenAnimationOptions,
+  ScreenAnimationTrigger,
 } from "@/content/projects/types";
 
 function slugify(value: string): string {

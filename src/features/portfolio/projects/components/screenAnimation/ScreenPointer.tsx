@@ -1,4 +1,4 @@
-import { screenTrackProps } from "@/features/portfolio/projects/components/screenAnimation/useScreenAnimation";
+import { screenTrackProps } from "@/features/portfolio/projects/components/screenAnimation/screenDom";
 import { SCREEN_TRACKS } from "@/features/portfolio/projects/lib/screenAnimation/timeline";
 import { tw } from "@/lib/tailwind";
 

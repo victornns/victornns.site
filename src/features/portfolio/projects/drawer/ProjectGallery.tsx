@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import type { GalleryMockup, Project } from "@/content/projects";
 import { ProjectPreview } from "@/features/portfolio/projects/components/ProjectPreview";
+import type { Locale } from "@/i18n/config";
 import { joinClassNames, tw } from "@/lib/tailwind";
 
 const GALLERY_IMAGE_SIZES =
@@ -17,6 +18,7 @@ const WIDE_STAGE_CLASSNAME = tw`aspect-[4/3] sm:col-span-2 sm:aspect-[3/2]`;
 const STAGE_CLASSNAME = tw`group relative flex items-center justify-center overflow-hidden bg-neutral-100`;
 
 type ProjectGalleryProps = {
+  locale: Locale;
   label: string;
   project: Project;
 };
@@ -26,7 +28,11 @@ function getMockupProject(project: Project, item: GalleryMockup): Project {
   return { ...project, images: item.images, mockup: item.mockup };
 }
 
-export function ProjectGallery({ label, project }: ProjectGalleryProps) {
+export function ProjectGallery({
+  locale,
+  label,
+  project,
+}: ProjectGalleryProps) {
   const items = project.images?.gallery;
   if (!items?.length) return null;
 
@@ -58,15 +64,15 @@ export function ProjectGallery({ label, project }: ProjectGalleryProps) {
           return (
             <li
               key={index}
-              role="img"
-              aria-label={description}
               className={joinClassNames(
                 STAGE_CLASSNAME,
                 item.wide ? WIDE_STAGE_CLASSNAME : "aspect-[4/3]",
               )}
             >
               <ProjectPreview
+                locale={locale}
                 project={getMockupProject(project, item)}
+                description={description}
                 sizes={item.wide ? WIDE_IMAGE_SIZES : GALLERY_IMAGE_SIZES}
                 mockupClassName={item.wide ? "w-4/5 sm:w-3/5" : "w-11/12"}
               />

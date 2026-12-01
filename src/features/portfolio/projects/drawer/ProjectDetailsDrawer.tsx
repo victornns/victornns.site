@@ -96,6 +96,7 @@ export function ProjectDetailsDrawer({
 
           <div className={PREVIEW_STAGE_CLASSNAME}>
             <ProjectPreview
+              locale={locale}
               project={activeProject}
               sizes={PREVIEW_IMAGE_SIZES}
               mockupClassName="w-11/12 md:w-2/3"
@@ -118,7 +119,11 @@ export function ProjectDetailsDrawer({
             />
           </div>
 
-          <ProjectGallery label={labels.gallery} project={activeProject} />
+          <ProjectGallery
+            locale={locale}
+            label={labels.gallery}
+            project={activeProject}
+          />
         </div>
 
         <ProjectActions

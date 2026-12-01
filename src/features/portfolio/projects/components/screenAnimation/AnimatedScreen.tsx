@@ -1,15 +1,16 @@
 "use client";
 
-import Image from "next/image";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 
 import type { ScreenPage } from "@/content/projects";
-import { ScreenPointer } from "@/features/portfolio/projects/components/screenAnimation/ScreenPointer";
 import {
   SCREEN_PAGE_IMAGE_PROPS,
   screenTrackProps,
-  useScreenAnimation,
-} from "@/features/portfolio/projects/components/screenAnimation/useScreenAnimation";
+} from "@/features/portfolio/projects/components/screenAnimation/screenDom";
+import { ScreenPointer } from "@/features/portfolio/projects/components/screenAnimation/ScreenPointer";
+import { usePrefersReducedMotion } from "@/features/portfolio/projects/components/screenAnimation/useMediaQuery";
+import { useScreenAnimation } from "@/features/portfolio/projects/components/screenAnimation/useScreenAnimation";
+import { ScreenImage } from "@/features/portfolio/projects/components/ScreenImage";
 import type { ScreenAnimationConfig } from "@/features/portfolio/projects/lib/screenAnimation/config";
 import { SCREEN_TRACKS } from "@/features/portfolio/projects/lib/screenAnimation/timeline";
 import { joinClassNames, tw } from "@/lib/tailwind";
@@ -21,27 +22,35 @@ const IMAGE_CLASSNAME = tw`absolute left-0 top-0 h-auto min-h-full w-full object
 type AnimatedScreenProps = {
   pages: ScreenPage[];
   animation: ScreenAnimationConfig;
+  /** `next/image` sizes of the screen. */
   sizes: string;
   priority?: boolean;
+  /** Shown beneath the first page while it loads, or if it fails to. */
+  fallback: ReactNode;
 };
 
 /**
  * A screen browsed on its own: its pages stacked, the first showing until
- * the timeline scrolls, points and navigates through them.
+ * the timeline scrolls, points and navigates through them. The other pages
+ * and the pointer only render once motion is known to be allowed, so they're
+ * never downloaded or drawn with reduced motion.
  */
 export function AnimatedScreen({
   pages,
   animation,
   sizes,
   priority,
+  fallback,
 }: AnimatedScreenProps) {
   const screenRef = useRef<HTMLDivElement>(null);
+  const canAnimate = !usePrefersReducedMotion();
+  const shownPages = canAnimate ? pages : pages.slice(0, 1);
 
   useScreenAnimation(screenRef, pages, animation);
 
   return (
     <div ref={screenRef} className="absolute inset-0 overflow-hidden">
-      {pages.map((page, index) => (
+      {shownPages.map((page, index) => (
         <div
           key={`${index}-${page.src}`}
           {...screenTrackProps(SCREEN_TRACKS.page(index))}
@@ -50,23 +59,24 @@ export function AnimatedScreen({
             index > 0 && "opacity-0",
           )}
         >
+          {index === 0 && fallback}
           {/* Zero intrinsic size: the rendered size comes from CSS, once the
               image's own aspect ratio is known. */}
-          <Image
+          <ScreenImage
             {...screenTrackProps(SCREEN_TRACKS.scroll(index))}
             {...SCREEN_PAGE_IMAGE_PROPS}
             src={page.src}
-            alt=""
             width={0}
             height={0}
             sizes={sizes}
             priority={priority && index === 0}
+            fetchPriority={index > 0 ? "low" : undefined}
             className={IMAGE_CLASSNAME}
           />
         </div>
       ))}
 
-      {animation.pointer !== "none" && (
+      {canAnimate && animation.pointer !== "none" && (
         <ScreenPointer kind={animation.pointer} />
       )}
     </div>

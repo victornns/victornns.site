@@ -42,12 +42,12 @@ export type DesktopScreenshots =
   Screenshot | [Screenshot, Screenshot?, Screenshot?];
 
 /** Plays a screen's browsing (scrolling, pointer and page changes): on its own while visible, or while hovered. */
-export type ScrollAnimationTrigger = "disabled" | "autoplay" | "hover";
+export type ScreenAnimationTrigger = "disabled" | "autoplay" | "hover";
 
 export type PageTransition = "fade" | "slide" | "none";
 
-export type ScrollAnimationOptions = {
-  trigger: ScrollAnimationTrigger;
+export type ScreenAnimationOptions = {
+  trigger: ScreenAnimationTrigger;
   /** Seconds of one pass, pauses and return included; overrides `speed` and `pause`. */
   duration?: number;
   /** Screen heights scrolled per second while moving. */
@@ -71,7 +71,7 @@ export type ScrollAnimationOptions = {
 };
 
 /** A trigger alone keeps the default timing. */
-export type ScrollAnimation = ScrollAnimationTrigger | ScrollAnimationOptions;
+export type ScreenAnimation = ScreenAnimationTrigger | ScreenAnimationOptions;
 
 /**
  * Paths under `public/`, one folder per project named after its `id`, e.g.
@@ -117,7 +117,7 @@ export type ProjectMockupOptions = {
    * own; disabled by default. A single screenshot no taller than its screen
    * stays still.
    */
-  scroll?: ScrollAnimation | Partial<Record<MockupDevice, ScrollAnimation>>;
+  animation?: ScreenAnimation | Partial<Record<MockupDevice, ScreenAnimation>>;
 };
 
 export type Project = {

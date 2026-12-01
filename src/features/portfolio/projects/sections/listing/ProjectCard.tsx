@@ -41,6 +41,7 @@ export function ProjectCard({
     <article className="group relative flex flex-col gap-6">
       <div className={STAGE_CLASSNAME}>
         <ProjectPreview
+          locale={locale}
           project={project}
           sizes={CARD_IMAGE_SIZES}
           mockupClassName="w-11/12"

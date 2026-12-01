@@ -208,6 +208,7 @@ export function FeaturedProjectsCarousel({
                   )}
                 >
                   <ProjectPreview
+                    locale={locale}
                     project={project}
                     sizes={SLIDE_IMAGE_SIZES}
                     mockupClassName="mt-[3%] w-11/12 lg:w-2/3"

@@ -333,7 +333,7 @@ export const ptProjectItems: ProjectInput[] = [
     images: {
       desktop: "/images/projects/site-institucional-loopa-digital/desktop.png",
     },
-    mockup: { desktop: "monitor", scroll: "autoplay" },
+    mockup: { desktop: "monitor", animation: "autoplay" },
     category: "website",
     tags: ["cms", "institutional", "seo", "wordpress"],
   },
