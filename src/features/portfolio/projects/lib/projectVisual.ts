@@ -4,19 +4,23 @@ import type {
   MockupDevice,
   Project,
   ProjectMockupOptions,
+  ScreenPage,
+  Screenshot,
 } from "@/content/projects";
 import { getPrimaryProjectUrl } from "@/features/portfolio/projects/lib/projectLinks";
 import {
-  resolveScrollAnimation,
-  type ScrollAnimationConfig,
-} from "@/features/portfolio/projects/lib/scrollAnimation";
+  getScreenPages,
+  resolveScreenAnimation,
+  type ScreenAnimationConfig,
+} from "@/features/portfolio/projects/lib/screenAnimation/config";
 import { sanitizeUrlForDisplay } from "@/lib/format";
 
-/** A device's screen: its screenshot, or a placeholder when it has none. */
+/** A device's screen: its pages, or a placeholder when it has none. */
 export type DeviceScreen = {
-  screenshot?: string;
-  /** Only set alongside a screenshot. */
-  scroll?: ScrollAnimationConfig;
+  /** Navigated in order; the first is shown while still. */
+  pages: ScreenPage[];
+  /** Only set alongside pages. */
+  animation?: ScreenAnimationConfig;
 };
 
 /** The devices shown, at least one; absent ones are left out of the mockup. */
@@ -36,15 +40,17 @@ const DEFAULT_DESKTOP_DEVICE: DesktopDevice = "browser";
 
 function isDeviceShown(
   option: ProjectMockupOptions["desktop" | "tablet" | "phone"],
-  screenshot: string | undefined,
+  screenshot: Screenshot | undefined,
 ): boolean {
   return option === undefined ? Boolean(screenshot) : option !== false;
 }
 
 function getDesktopScreenshots(
   desktop: DesktopScreenshots | undefined,
-): string[] {
-  return [desktop ?? []].flat().filter(Boolean) as string[];
+): Screenshot[] {
+  if (!desktop) return [];
+  if (!Array.isArray(desktop)) return [desktop];
+  return desktop.filter((screenshot) => screenshot !== undefined);
 }
 
 function getDesktopFrame(option: ProjectMockupOptions["desktop"]) {
@@ -61,13 +67,13 @@ function getAddress(project: Project): string | undefined {
 function getScreen(
   project: Project,
   device: MockupDevice,
-  screenshot: string | undefined,
+  screenshot: Screenshot | undefined,
 ): DeviceScreen {
+  if (!screenshot) return { pages: [] };
+
   return {
-    screenshot,
-    scroll: screenshot
-      ? resolveScrollAnimation(project.mockup?.scroll, device)
-      : undefined,
+    pages: getScreenPages(screenshot),
+    animation: resolveScreenAnimation(project.mockup?.scroll, device),
   };
 }
 

@@ -195,6 +195,82 @@ function buildGalleryProject(base: Project): Project {
   };
 }
 
+function buildNavigationGroup(base: Project): VariantGroup {
+  const full = FULL_PAGE_SCREENSHOT;
+  const sample = SAMPLE_SCREENSHOT;
+
+  return buildGroup(base, "Navegação entre páginas", [
+    {
+      label: "browser · 3 páginas · autoplay",
+      images: { desktop: { pages: [full, sample, full] } },
+      mockup: { scroll: "autoplay" },
+    },
+    {
+      label: "laptop · hover · clique e stops definidos",
+      images: {
+        desktop: {
+          pages: [
+            { src: full, stops: [0.3], click: { x: 0.3, y: 0.42 } },
+            { src: full, stops: [0.5, 1] },
+          ],
+        },
+      },
+      mockup: { desktop: "laptop", scroll: "hover" },
+    },
+    {
+      label: "monitor · transition: slide",
+      images: { desktop: { pages: [full, full] } },
+      mockup: {
+        desktop: "monitor",
+        scroll: { trigger: "autoplay", transition: "slide" },
+      },
+    },
+    {
+      label: "celular · toque, slide",
+      images: { mobile: { pages: [full, full, full] } },
+      mockup: { scroll: "autoplay" },
+    },
+    {
+      label: "tablet · transition: fade, pause: 0.5",
+      images: { tablet: { pages: [full, sample] } },
+      mockup: {
+        scroll: { trigger: "autoplay", transition: "fade", pause: 0.5 },
+      },
+    },
+    {
+      label: "pointer: false",
+      images: { desktop: { pages: [full, full] } },
+      mockup: { scroll: { trigger: "autoplay", pointer: false } },
+    },
+    {
+      label: "hover · onLeave: pause",
+      images: { desktop: { pages: [full, full] } },
+      mockup: { scroll: { trigger: "hover", onLeave: "pause" } },
+    },
+    {
+      label: "1 página com cursor (retrocompatível)",
+      images: { desktop: full },
+      mockup: { desktop: "laptop", scroll: "autoplay" },
+    },
+    {
+      label: "desktop + tablet + celular com fluxos",
+      images: {
+        desktop: { pages: [full, full] },
+        tablet: { pages: [full, sample] },
+        mobile: { pages: [full, full] },
+      },
+      mockup: { desktop: "monitor", scroll: "autoplay" },
+    },
+    {
+      label: "3 desktops com fluxos",
+      images: {
+        desktop: [{ pages: [full, full] }, full, { pages: [sample, full] }],
+      },
+      mockup: { scroll: "autoplay" },
+    },
+  ]);
+}
+
 function buildScrollGroup(base: Project, fullPage: string): VariantGroup {
   const screens: ProjectImages = {
     desktop: fullPage,
@@ -374,6 +450,7 @@ export default async function MockupsPage({ params }: PageProps) {
   const { locale } = await params;
   const projects = getContent(locale).projects.items;
   const variantGroups = [
+    buildNavigationGroup(projects[0]),
     ...buildMultiDesktopGroups(projects[0]),
     buildScrollGroup(projects[0], FULL_PAGE_SCREENSHOT),
     ...buildVariantGroups(projects[0], SAMPLE_SCREENSHOT),

@@ -9,25 +9,65 @@ export type DesktopDevice = "browser" | "laptop" | "monitor";
 
 export type MockupDevice = "desktop" | "tablet" | "phone";
 
+/** A page of a navigation flow: its screenshot, where it's browsed, and where it's clicked. */
+export type ScreenPage = {
+  src: string;
+  /**
+   * Where to click (or tap) to open the next page, relative to the screenshot:
+   * `x` from 0 (left) to 1 (right), `y` from 0 (top) to 1 (bottom). Somewhere
+   * in view after a short browse by default; ignored on the last page.
+   */
+  click?: { x: number; y: number };
+  /**
+   * Scroll positions to stop at, in order, as shares of how far the page
+   * scrolls (0 top, 1 bottom). By default the last page scrolls to its end
+   * and the others only as far as their click needs.
+   */
+  stops?: number[];
+};
+
+/** Pages of the same screen, navigated in order, each opened by a click (or tap) on the previous one. */
+export type ScreenFlow = {
+  pages: [ScreenPage | string, ...(ScreenPage | string)[]];
+};
+
+/** One screenshot, or a flow of pages; a flow shows its first page while still. */
+export type Screenshot = string | ScreenFlow;
+
 /**
  * One desktop screenshot, or up to three sharing the same stage as a stack,
  * the first the main, largest one. Several desktops leave out the tablet and the phone.
  */
-export type DesktopScreenshots = string | [string, string?, string?];
+export type DesktopScreenshots =
+  Screenshot | [Screenshot, Screenshot?, Screenshot?];
 
-/** Scrolls a full-page screenshot inside its device: on its own while visible, or while hovered. */
+/** Plays a screen's browsing (scrolling, pointer and page changes): on its own while visible, or while hovered. */
 export type ScrollAnimationTrigger = "disabled" | "autoplay" | "hover";
+
+export type PageTransition = "fade" | "slide" | "none";
 
 export type ScrollAnimationOptions = {
   trigger: ScrollAnimationTrigger;
-  /** Seconds of one pass, pauses and return included; overrides `speed`. */
+  /** Seconds of one pass, pauses and return included; overrides `speed` and `pause`. */
   duration?: number;
   /** Screen heights scrolled per second while moving. */
   speed?: number;
+  /** Seconds of the reading pauses between scroll moves, varied around this value. */
+  pause?: number;
+  /** Shows a cursor on desktops and touch indicators on tablets and phones; `true` by default. */
+  pointer?: boolean;
+  /** Page change of a flow; `"fade"` on desktops and `"slide"` on tablets and phones by default. */
+  transition?: PageTransition;
   /** Passes before stopping; `"infinite"` by default. */
   repeat?: number | "infinite";
-  /** After the bottom: `"scroll"` back up (default), `"jump"` to the top, or `"none"` to restart from the top only on the next pass. */
+  /**
+   * At the end of a pass: back to the top of the first page smoothly
+   * (`"scroll"`, default) or at once (`"jump"`), or `"none"` to restart only
+   * on the next pass.
+   */
   returnToTop?: "scroll" | "jump" | "none";
+  /** When a hover trigger's hover ends: back to the start (`"reset"`, default), or `"pause"` to resume there on the next hover. */
+  onLeave?: "reset" | "pause";
 };
 
 /** A trigger alone keeps the default timing. */
@@ -41,8 +81,8 @@ export type ProjectImages = {
   /** Shown on its own, without device frames, in cards and highlights. */
   cover?: string;
   desktop?: DesktopScreenshots;
-  tablet?: string;
-  mobile?: string;
+  tablet?: Screenshot;
+  mobile?: Screenshot;
   gallery?: GalleryItem[];
 };
 
@@ -73,8 +113,9 @@ export type ProjectMockupOptions = {
   /** Shows the project's address in the devices' browser bars; `true` by default. */
   showAddress?: boolean;
   /**
-   * Scroll animation of every device's screenshot, or of each device on its
-   * own; disabled by default. Screenshots no taller than their screen stay still.
+   * Browsing animation of every device's screen, or of each device on its
+   * own; disabled by default. A single screenshot no taller than its screen
+   * stays still.
    */
   scroll?: ScrollAnimation | Partial<Record<MockupDevice, ScrollAnimation>>;
 };

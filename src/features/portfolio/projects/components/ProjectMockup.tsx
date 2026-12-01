@@ -7,7 +7,7 @@ import { MonitorFrame } from "@/features/portfolio/projects/components/devices/M
 import { PhoneFrame } from "@/features/portfolio/projects/components/devices/PhoneFrame";
 import { ScreenPlaceholder } from "@/features/portfolio/projects/components/devices/ScreenPlaceholder";
 import { TabletFrame } from "@/features/portfolio/projects/components/devices/TabletFrame";
-import { ScrollingScreenshot } from "@/features/portfolio/projects/components/scrolling/ScrollingScreenshot";
+import { AnimatedScreen } from "@/features/portfolio/projects/components/screenAnimation/AnimatedScreen";
 import type {
   DeviceMockup,
   DeviceScreen,
@@ -112,46 +112,46 @@ function getComposition(devices: DeviceMockup): Composition {
 
 type ScreenProps = DeviceScreen & {
   slot: MockupDevice;
-  /** Headlines the skeleton shown without a screenshot. */
+  /** Headlines the skeleton shown without pages. */
   title: string;
   sizes: string;
   priority?: boolean;
 };
 
-/** A device's screenshot, or a website skeleton headlined by the project title in its place. */
+/** A device's first page, browsed when animated, or a website skeleton headlined by the project title in its place. */
 function Screen({
   slot,
-  screenshot,
-  scroll,
+  pages,
+  animation,
   title,
   sizes,
   priority,
 }: ScreenProps) {
-  if (screenshot && scroll) {
+  const [firstPage] = pages;
+
+  if (!firstPage) return <ScreenPlaceholder title={title} device={slot} />;
+
+  if (animation) {
     return (
-      <ScrollingScreenshot
-        src={screenshot}
+      <AnimatedScreen
+        pages={pages}
+        animation={animation}
         sizes={sizes}
         priority={priority}
-        animation={scroll}
       />
     );
   }
 
-  if (screenshot) {
-    return (
-      <Image
-        src={screenshot}
-        alt=""
-        fill
-        sizes={sizes}
-        priority={priority}
-        className="object-cover object-top"
-      />
-    );
-  }
-
-  return <ScreenPlaceholder title={title} device={slot} />;
+  return (
+    <Image
+      src={firstPage.src}
+      alt=""
+      fill
+      sizes={sizes}
+      priority={priority}
+      className="object-cover object-top"
+    />
+  );
 }
 
 type ProjectMockupProps = {
@@ -187,8 +187,8 @@ export function ProjectMockup({
     <Screen
       slot="desktop"
       title={title}
-      screenshot={screen.screenshot}
-      scroll={screen.scroll}
+      pages={screen.pages}
+      animation={screen.animation}
       sizes={sizes}
       priority={priority && index === 0}
     />
@@ -225,8 +225,8 @@ export function ProjectMockup({
           <Screen
             slot="tablet"
             title={title}
-            screenshot={tablet.screenshot}
-            scroll={tablet.scroll}
+            pages={tablet.pages}
+            animation={tablet.animation}
             sizes={TABLET_SCREENSHOT_SIZES}
             priority={priority}
           />
@@ -238,8 +238,8 @@ export function ProjectMockup({
           <Screen
             slot="phone"
             title={title}
-            screenshot={phone.screenshot}
-            scroll={phone.scroll}
+            pages={phone.pages}
+            animation={phone.animation}
             sizes={PHONE_SCREENSHOT_SIZES}
             priority={priority}
           />
