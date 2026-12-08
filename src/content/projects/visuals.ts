@@ -434,6 +434,23 @@ export const projectVisuals: Partial<Record<string, ProjectVisuals>> = {
           },
         ],
       },
+      gallery: [
+        {
+          // The animated header.
+          images: {
+            desktop: {
+              pages: [
+                {
+                  src: "/images/projects/metlycs.com.br/hero-poster.avif",
+                  video: "/images/projects/metlycs.com.br/hero.mp4",
+                },
+              ],
+            },
+          },
+          mockup: { desktop: "monitor", animation: "autoplay" },
+          wide: true,
+        },
+      ],
     },
     mockup: { desktop: "monitor", animation: "hover" },
   },

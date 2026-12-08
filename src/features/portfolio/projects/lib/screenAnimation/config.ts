@@ -41,9 +41,10 @@ function clampShare(value: number): number {
 }
 
 /** Keeps click positions and scroll stops within the screenshot, whatever the data says. */
-function sanitizePage({ src, click, stops }: ScreenPage): ScreenPage {
+function sanitizePage({ src, video, click, stops }: ScreenPage): ScreenPage {
   return {
     src,
+    video,
     click: click && { x: clampShare(click.x), y: clampShare(click.y) },
     stops: stops?.map(clampShare),
   };

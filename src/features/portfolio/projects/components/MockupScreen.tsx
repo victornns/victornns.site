@@ -1,6 +1,7 @@
 import type { MockupDevice } from "@/content/projects";
 import { ScreenPlaceholder } from "@/features/portfolio/projects/components/devices/ScreenPlaceholder";
 import { AnimatedScreen } from "@/features/portfolio/projects/components/screenAnimation/AnimatedScreen";
+import { ScreenVideo } from "@/features/portfolio/projects/components/screenAnimation/ScreenVideo";
 import { ScreenImage } from "@/features/portfolio/projects/components/ScreenImage";
 import type { DeviceScreen } from "@/features/portfolio/projects/lib/projectVisual";
 
@@ -14,7 +15,7 @@ type MockupScreenProps = DeviceScreen & {
 };
 
 /**
- * A device's screen: its first page, browsed when animated. A website
+ * A device's screen: its first page, browsed or played when animated. A website
  * skeleton lies beneath it, showing without pages, while the first one
  * loads, and if it fails to.
  */
@@ -31,7 +32,7 @@ export function MockupScreen({
 
   if (!firstPage) return skeleton;
 
-  if (animation) {
+  if (animation && !firstPage.video) {
     return (
       <AnimatedScreen
         pages={pages}
@@ -53,6 +54,7 @@ export function MockupScreen({
         priority={priority}
         className="object-cover object-top"
       />
+      {animation && firstPage.video && <ScreenVideo src={firstPage.video} />}
     </>
   );
 }

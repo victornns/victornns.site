@@ -13,6 +13,11 @@ export type MockupDevice = "desktop" | "tablet" | "phone";
 export type ScreenPage = {
   src: string;
   /**
+   * Recording looped over `src`, its still, instead of browsing the page. Only
+   * for a screen with this single page, with an animation set.
+   */
+  video?: string;
+  /**
    * Where to click (or tap) to open the next page, relative to the screenshot:
    * `x` from 0 (left) to 1 (right), `y` from 0 (top) to 1 (bottom). Somewhere
    * in view after a short browse by default; ignored on the last page.
