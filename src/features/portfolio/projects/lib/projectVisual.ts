@@ -2,6 +2,7 @@ import type {
   DesktopDevice,
   DesktopScreenshots,
   MockupDevice,
+  PhoneScreenshots,
   Project,
   ProjectMockupOptions,
   ScreenPage,
@@ -28,7 +29,8 @@ export type DeviceMockup = {
   /** One screen per desktop, at least one; several are grouped around the first, the main one. */
   desktop?: { frame: DesktopDevice; screens: DeviceScreen[] };
   tablet?: DeviceScreen;
-  phone?: DeviceScreen;
+  /** One screen per phone, at least one. */
+  phones?: DeviceScreen[];
   /** Shown in the devices' browser bars. */
   address?: string;
 };
@@ -45,12 +47,14 @@ function isDeviceShown(
   return option === undefined ? Boolean(screenshot) : option !== false;
 }
 
-function getDesktopScreenshots(
-  desktop: DesktopScreenshots | undefined,
+function toScreenshotList(
+  screenshots: DesktopScreenshots | PhoneScreenshots | undefined,
 ): Screenshot[] {
-  if (!desktop) return [];
-  if (!Array.isArray(desktop)) return [desktop];
-  return desktop.filter((screenshot) => screenshot !== undefined);
+  if (!screenshots) return [];
+  if (!Array.isArray(screenshots)) return [screenshots];
+
+  const list: (Screenshot | undefined)[] = screenshots;
+  return list.filter((screenshot) => screenshot !== undefined);
 }
 
 function getDesktopFrame(option: ProjectMockupOptions["desktop"]) {
@@ -79,12 +83,14 @@ function getScreen(
 
 function resolveDevices(project: Project): DeviceMockup {
   const { mockup = {}, images = {} } = project;
-  const desktopScreenshots = getDesktopScreenshots(images.desktop);
+  const desktopScreenshots = toScreenshotList(images.desktop);
+  const phoneScreenshots = toScreenshotList(images.mobile);
   const hasSeveralDesktops = desktopScreenshots.length > 1;
   const showsTablet =
     !hasSeveralDesktops && isDeviceShown(mockup.tablet, images.tablet);
   const showsPhone =
-    !hasSeveralDesktops && isDeviceShown(mockup.phone, images.mobile);
+    (!hasSeveralDesktops || phoneScreenshots.length > 1) &&
+    isDeviceShown(mockup.phone, phoneScreenshots[0]);
   const showsDesktop =
     isDeviceShown(mockup.desktop, desktopScreenshots[0]) ||
     (!showsTablet && !showsPhone);
@@ -102,7 +108,11 @@ function resolveDevices(project: Project): DeviceMockup {
     tablet: showsTablet
       ? getScreen(project, "tablet", images.tablet)
       : undefined,
-    phone: showsPhone ? getScreen(project, "phone", images.mobile) : undefined,
+    phones: showsPhone
+      ? (phoneScreenshots.length ? phoneScreenshots : [undefined]).map(
+          (screenshot) => getScreen(project, "phone", screenshot),
+        )
+      : undefined,
     address: getAddress(project),
   };
 }
@@ -122,7 +132,7 @@ export function resolveProjectVisual(project: Project): ProjectVisual {
 export function hasAnimatedScreen(visual: ProjectVisual): boolean {
   if (visual.kind === "cover") return false;
 
-  const { desktop, tablet, phone } = visual.devices;
-  const screens = [...(desktop?.screens ?? []), tablet, phone];
+  const { desktop, tablet, phones = [] } = visual.devices;
+  const screens = [...(desktop?.screens ?? []), tablet, ...phones];
   return screens.some((screen) => screen?.animation && screen.pages.length);
 }

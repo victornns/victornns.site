@@ -12,7 +12,8 @@ export type MockupLayout = {
   /** One per desktop screen, in the same order. */
   desktops: DeviceLayout[];
   tablet?: DeviceLayout;
-  phone?: DeviceLayout;
+  /** One per phone screen, in the same order. */
+  phones: DeviceLayout[];
   /** A browser on its own, filling most of the stage and cropped by its bottom edge. */
   bleeds: boolean;
 };
@@ -26,8 +27,6 @@ type DeviceComposition =
   | "desktop+phone"
   | "tablet+phone"
   | "desktop+tablet+phone";
-
-const DEVICE_ORDER: MockupDevice[] = ["desktop", "tablet", "phone"];
 
 const FULL_WIDTH: DeviceLayout = { width: 1 };
 
@@ -77,6 +76,13 @@ const DESKTOP_STACK_LAYOUTS: Record<2 | 3, DeviceLayout[]> = {
   ],
 };
 
+// A pair of phones stands in front of the desktops, one at each bottom corner
+// and at unequal sizes, leaving the desktops behind in view.
+const PHONE_PAIR_LAYOUTS: DeviceLayout[] = [
+  { width: 0.17, className: tw`absolute -bottom-[4%] left-0 z-20` },
+  { width: 0.15, className: tw`absolute bottom-[3%] right-0 z-20` },
+];
+
 // The browser's base width replaces the consumer's, which is sized for whole,
 // vertically centred devices.
 export const BLEED_CLASSNAME = tw`absolute inset-x-0 -bottom-[6%] top-[24%] mx-auto w-[84%]`;
@@ -93,18 +99,31 @@ export const SCREEN_SHARES: Record<DesktopDevice | "tablet" | "phone", number> =
   };
 
 function getComposition(devices: DeviceMockup): DeviceComposition {
-  return DEVICE_ORDER.filter((device) => devices[device]).join(
-    "+",
-  ) as DeviceComposition;
+  const { desktop, tablet, phones } = devices;
+
+  return [desktop && "desktop", tablet && "tablet", phones && "phone"]
+    .filter(Boolean)
+    .join("+") as DeviceComposition;
+}
+
+function getPhoneLayouts(
+  count: number,
+  single: DeviceLayout | undefined,
+): DeviceLayout[] {
+  if (count > 1) return PHONE_PAIR_LAYOUTS;
+  return single ? [single] : [];
 }
 
 /** Where each of the mockup's devices goes, by which of them are shown. */
 export function getMockupLayout(devices: DeviceMockup): MockupLayout {
   const desktopCount = devices.desktop?.screens.length ?? 0;
 
+  const phoneCount = devices.phones?.length ?? 0;
+
   if (desktopCount > 1) {
     return {
       desktops: DESKTOP_STACK_LAYOUTS[desktopCount as 2 | 3],
+      phones: getPhoneLayouts(phoneCount, undefined),
       bleeds: false,
     };
   }
@@ -119,7 +138,7 @@ export function getMockupLayout(devices: DeviceMockup): MockupLayout {
       ? [bleeds ? { width: BLEED_WIDTH } : layout.desktop]
       : [],
     tablet: layout.tablet,
-    phone: layout.phone,
+    phones: getPhoneLayouts(phoneCount, layout.phone),
     bleeds,
   };
 }

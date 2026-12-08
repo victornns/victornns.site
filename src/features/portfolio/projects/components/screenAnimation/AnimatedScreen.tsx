@@ -32,8 +32,8 @@ type AnimatedScreenProps = {
 /**
  * A screen browsed on its own: its pages stacked, the first showing until
  * the timeline scrolls, points and navigates through them. The other pages
- * and the pointer only render once motion is known to be allowed, so they're
- * never downloaded or drawn with reduced motion.
+ * only render once the screen first plays, and the pointer once motion is
+ * known to be allowed, so neither is downloaded or drawn before it's needed.
  */
 export function AnimatedScreen({
   pages,
@@ -44,9 +44,8 @@ export function AnimatedScreen({
 }: AnimatedScreenProps) {
   const screenRef = useRef<HTMLDivElement>(null);
   const canAnimate = !usePrefersReducedMotion();
-  const shownPages = canAnimate ? pages : pages.slice(0, 1);
-
-  useScreenAnimation(screenRef, pages, animation);
+  const wantsAllPages = useScreenAnimation(screenRef, pages, animation);
+  const shownPages = canAnimate && wantsAllPages ? pages : pages.slice(0, 1);
 
   return (
     <div ref={screenRef} className="absolute inset-0 overflow-hidden">
@@ -70,7 +69,6 @@ export function AnimatedScreen({
             height={0}
             sizes={sizes}
             priority={priority && index === 0}
-            fetchPriority={index > 0 ? "low" : undefined}
             className={IMAGE_CLASSNAME}
           />
         </div>

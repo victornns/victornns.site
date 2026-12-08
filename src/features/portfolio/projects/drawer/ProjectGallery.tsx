@@ -12,6 +12,11 @@ const GALLERY_IMAGE_SIZES =
 const WIDE_IMAGE_SIZES =
   "(min-width: 1024px) 50vw, (min-width: 768px) 70vw, 90vw";
 
+// The wide mockup's share of its stage: 4/5, then 3/5 from `sm`.
+const WIDE_MOCKUP_CLASSNAME = tw`w-4/5 sm:w-3/5`;
+const WIDE_MOCKUP_SIZES =
+  "(min-width: 1024px) 30vw, (min-width: 768px) 42vw, (min-width: 640px) 54vw, 72vw";
+
 // Taller than 16:9 so compositions of several devices fit, with room around them.
 const WIDE_STAGE_CLASSNAME = tw`aspect-[4/3] sm:col-span-2 sm:aspect-[3/2]`;
 
@@ -74,7 +79,8 @@ export function ProjectGallery({
                 project={getMockupProject(project, item)}
                 description={description}
                 sizes={item.wide ? WIDE_IMAGE_SIZES : GALLERY_IMAGE_SIZES}
-                mockupClassName={item.wide ? "w-4/5 sm:w-3/5" : "w-11/12"}
+                mockupClassName={item.wide ? WIDE_MOCKUP_CLASSNAME : "w-11/12"}
+                mockupSizes={item.wide ? WIDE_MOCKUP_SIZES : undefined}
               />
             </li>
           );

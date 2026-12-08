@@ -36,10 +36,16 @@ export type Screenshot = string | ScreenFlow;
 
 /**
  * One desktop screenshot, or up to three sharing the same stage as a stack,
- * the first the main, largest one. Several desktops leave out the tablet and the phone.
+ * the first the main, largest one. Several desktops leave out the tablet and a single phone.
  */
 export type DesktopScreenshots =
   Screenshot | [Screenshot, Screenshot?, Screenshot?];
+
+/**
+ * One phone screenshot, or two. A pair also joins several desktops, which
+ * otherwise leave the phone out.
+ */
+export type PhoneScreenshots = Screenshot | [Screenshot, Screenshot];
 
 /** Plays a screen's browsing (scrolling, pointer and page changes): on its own while visible, or while hovered. */
 export type ScreenAnimationTrigger = "disabled" | "autoplay" | "hover";
@@ -74,15 +80,15 @@ export type ScreenAnimationOptions = {
 export type ScreenAnimation = ScreenAnimationTrigger | ScreenAnimationOptions;
 
 /**
- * Paths under `public/`, one folder per project named after its `id`, e.g.
- * `/images/projects/<id>/cover.png` or `/images/projects/<id>/gallery/01.webp`.
+ * Paths under `public/`, one folder per site named after its domain, with one
+ * per page, e.g. `/images/projects/<domain>/<page>/<viewport>.avif`.
  */
 export type ProjectImages = {
   /** Shown on its own, without device frames, in cards and highlights. */
   cover?: string;
   desktop?: DesktopScreenshots;
   tablet?: Screenshot;
-  mobile?: Screenshot;
+  mobile?: PhoneScreenshots;
   gallery?: GalleryItem[];
 };
 

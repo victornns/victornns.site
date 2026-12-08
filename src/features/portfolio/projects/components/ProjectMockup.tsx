@@ -72,7 +72,7 @@ export function ProjectMockup({
   priority,
   className,
 }: ProjectMockupProps) {
-  const { desktop, tablet, phone, address } = devices;
+  const { desktop, tablet, phones, address } = devices;
   const layout = getMockupLayout(devices);
   const screenSizes = (share: number) => scaleImageSizes(sizes, share);
 
@@ -133,19 +133,23 @@ export function ProjectMockup({
         </DeviceSlot>
       )}
 
-      {phone && layout.phone && (
-        <DeviceSlot layout={layout.phone}>
-          <PhoneFrame address={address}>
-            <MockupScreen
-              {...phone}
-              device="phone"
-              title={title}
-              sizes={screenSizes(layout.phone.width * SCREEN_SHARES.phone)}
-              priority={priority}
-            />
-          </PhoneFrame>
-        </DeviceSlot>
-      )}
+      {phones?.map((screen, index) => {
+        const slot = layout.phones[index];
+
+        return (
+          <DeviceSlot key={index} layout={slot}>
+            <PhoneFrame address={address}>
+              <MockupScreen
+                {...screen}
+                device="phone"
+                title={title}
+                sizes={screenSizes(slot.width * SCREEN_SHARES.phone)}
+                priority={priority}
+              />
+            </PhoneFrame>
+          </DeviceSlot>
+        );
+      })}
     </div>
   );
 }

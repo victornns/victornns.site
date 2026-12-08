@@ -26,6 +26,8 @@ type ProjectPreviewProps = {
   sizes: string;
   /** Width and placement of the device mockup, when it's shown instead of the cover. */
   mockupClassName?: string;
+  /** `next/image` sizes of the mockup, when its class makes it narrower than the stage. */
+  mockupSizes?: string;
   priority?: boolean;
   /** Links the preview to the project's public address, when it has one. */
   linked?: boolean;
@@ -58,6 +60,7 @@ export function ProjectPreview({
   project,
   sizes,
   mockupClassName,
+  mockupSizes = sizes,
   priority,
   linked = false,
   description,
@@ -79,7 +82,7 @@ export function ProjectPreview({
       <ProjectMockup
         devices={visual.devices}
         title={project.title}
-        sizes={sizes}
+        sizes={mockupSizes}
         priority={priority}
         className={mockupClassName}
       />

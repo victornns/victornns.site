@@ -31,6 +31,10 @@ const NAV_BUTTON_CLASSNAME = tw`flex size-[52px] shrink-0 items-center justify-c
 
 const SLIDE_IMAGE_SIZES = "(min-width: 1024px) 70vw, 86vw";
 
+// The mockup's share of the slide: 11/12, then 2/3 from `lg`.
+const SLIDE_MOCKUP_CLASSNAME = tw`mt-[3%] w-11/12 lg:w-2/3`;
+const SLIDE_MOCKUP_SIZES = "(min-width: 1024px) 48vw, 79vw";
+
 const SLIDE_CLASSNAME = tw`group relative min-w-0 flex-[0_0_86%] transition-opacity duration-500 ease-out-expo motion-reduce:transition-none lg:flex-[0_0_72%]`;
 
 const STAGE_CLASSNAME = tw`relative flex aspect-square origin-bottom-left items-center justify-center overflow-hidden bg-neutral-100 transition-transform duration-700 ease-out-expo motion-reduce:transition-none sm:aspect-[4/3] lg:aspect-video`;
@@ -211,7 +215,8 @@ export function FeaturedProjectsCarousel({
                     locale={locale}
                     project={project}
                     sizes={SLIDE_IMAGE_SIZES}
-                    mockupClassName="mt-[3%] w-11/12 lg:w-2/3"
+                    mockupClassName={SLIDE_MOCKUP_CLASSNAME}
+                    mockupSizes={SLIDE_MOCKUP_SIZES}
                     priority={index === 0}
                   />
                   <span className="text-wide-tracking absolute right-[18px] top-4 text-xs text-muted">

@@ -24,7 +24,6 @@ export const enProjectItems: ProjectInput[] = [
       "Responsive Design",
       "Performance",
     ],
-    mockup: { desktop: "monitor" },
     category: "website",
     tags: [
       "institutional",
@@ -79,7 +78,6 @@ export const enProjectItems: ProjectInput[] = [
       "Performance",
       "Responsive Design",
     ],
-    mockup: { desktop: "laptop" },
     category: "landingPage",
     tags: ["institutional", "seo", "performance", "vue"],
   },
@@ -107,7 +105,6 @@ export const enProjectItems: ProjectInput[] = [
       "Accessibility",
       "Performance",
     ],
-    mockup: { desktop: "laptop" },
     category: "website",
     tags: [
       "cms",
@@ -122,6 +119,45 @@ export const enProjectItems: ProjectInput[] = [
     ],
     featured: true,
     highlight: true,
+  },
+  {
+    id: "site-institucional-sinai-asset",
+    title: "Sinai Asset corporate website",
+    organizationId: "aza8-agency",
+    date: "2024",
+    summary: [
+      "Single-page corporate website for SAM – Sinai Asset Management, an investment fund manager, presenting its products, compliance policies and address.",
+    ],
+    category: "website",
+    tags: ["institutional"],
+  },
+  {
+    id: "onboarding-classic-bradesco",
+    title: "Bradesco Onboarding Classic",
+    organizationId: "one-bra-agency",
+    date: "2024",
+    links: {
+      official: {
+        url: "https://banco.bradesco/onboarding-classic/",
+        expired: false,
+      },
+    },
+    summary: [
+      "High-traffic welcome experience for Bradesco digital account customers, covering frontend architecture, performance requirements and security fixes.",
+    ],
+    category: "website",
+    tags: ["onboarding", "performance"],
+  },
+  {
+    id: "landing-page-indigenas-por-ai",
+    title: "Indígenas por A.I. landing page",
+    organizationId: "one-digital-agency",
+    date: "2023",
+    summary: [
+      "Landing page for the #indígenasporai movement, which invites real people to help restore the representation of Indigenous peoples in AI-generated imagery.",
+    ],
+    category: "landingPage",
+    tags: [],
   },
   {
     id: "cms-artec-revestimentos",
@@ -145,7 +181,6 @@ export const enProjectItems: ProjectInput[] = [
       "Git",
       "Performance",
     ],
-    mockup: { desktop: "monitor" },
     category: "website",
     tags: [
       "cms",
@@ -218,7 +253,6 @@ export const enProjectItems: ProjectInput[] = [
       "Performance",
       "Clean Code",
     ],
-    mockup: { desktop: "monitor" },
     category: "website",
     tags: [
       "cms",
@@ -258,7 +292,6 @@ export const enProjectItems: ProjectInput[] = [
       "Performance",
       "Responsive Design",
     ],
-    mockup: { desktop: "laptop" },
     category: "website",
     tags: ["institutional", "ssg", "performance", "vue", "nuxt", "tailwind"],
   },
@@ -313,6 +346,17 @@ export const enProjectItems: ProjectInput[] = [
     highlight: true,
   },
   {
+    id: "landing-pages-promocoes-bradesco",
+    title: "Bradesco promotional landing pages",
+    organizationId: "one-digital-agency",
+    date: "2019",
+    summary: [
+      "A series of landing pages for Bradesco's promotional campaigns, including Pontos Premiados, Força no Campo, 100 prizes with the C&A card, American Express offers and Super Fã at Super Bowl LIV, the latter with a prize quiz.",
+    ],
+    category: "landingPage",
+    tags: [],
+  },
+  {
     id: "site-institucional-loopa-digital",
     title: "Loopa Digital Institutional Website",
     organizationId: "cave-digital-agency",
@@ -330,10 +374,6 @@ export const enProjectItems: ProjectInput[] = [
       "SEO",
       "Responsive Design",
     ],
-    images: {
-      desktop: "/images/projects/site-institucional-loopa-digital/desktop.png",
-    },
-    mockup: { desktop: "monitor", animation: "autoplay" },
     category: "website",
     tags: ["cms", "institutional", "seo", "wordpress"],
   },
@@ -357,10 +397,6 @@ export const enProjectItems: ProjectInput[] = [
       "Performance",
       "Accessibility",
     ],
-    images: {
-      desktop: "/images/projects/site-oficial-galeria-do-rock/desktop.png",
-    },
-    mockup: { desktop: "laptop" },
     category: "website",
     tags: [
       "cms",
@@ -394,7 +430,6 @@ export const enProjectItems: ProjectInput[] = [
       "Blog",
       "Accessibility",
     ],
-    mockup: { desktop: "laptop" },
     category: "website",
     tags: ["cms", "blog", "seo", "performance", "accessibility", "wordpress"],
   },
@@ -416,7 +451,6 @@ export const enProjectItems: ProjectInput[] = [
       "Performance",
       "Landing Page",
     ],
-    mockup: { desktop: "monitor" },
     category: "landingPage",
     tags: ["performance"],
   },
@@ -463,7 +497,6 @@ export const enProjectItems: ProjectInput[] = [
       "UX",
       "Performance",
     ],
-    mockup: { desktop: "monitor" },
     category: "landingPage",
     tags: ["performance", "vue"],
     highlight: true,
@@ -512,7 +545,6 @@ export const enProjectItems: ProjectInput[] = [
       "Performance",
       "CMS",
     ],
-    mockup: { desktop: "laptop" },
     category: "portal",
     tags: ["cms", "seo", "performance", "wordpress"],
     highlight: true,

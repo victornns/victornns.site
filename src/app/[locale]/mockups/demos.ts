@@ -19,8 +19,9 @@ export type MockupDemoGroup = {
 
 // The only screenshots in the repository: a conventional one (shorter than a
 // desktop screen) and a full-page one.
-const SHORT = "/images/projects/site-oficial-galeria-do-rock/desktop.png";
-const FULL = "/images/projects/site-institucional-loopa-digital/desktop.png";
+const SHORT =
+  "/images/projects/galeriadorock.com.br/index/desktop-1440@2x-fullpage.avif";
+const FULL = "/images/projects/loopa.digital/index/desktop-1440x3426@1x.avif";
 const MISSING = "/images/projects/missing-example/desktop.png";
 
 const ALL_DEVICES: ProjectImages = {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import type { ScreenPage } from "@/content/projects";
 import {
@@ -24,13 +24,17 @@ const VISIBILITY_THRESHOLD = 0.2;
  * Plays the screen's browsing, scripted from its pages and measured sizes.
  * It plays only while the screen is in view and not paused by the visitor,
  * never with reduced motion, and a hover trigger plays on its own where
- * nothing can hover.
+ * nothing can hover. A flow's other pages are only wanted once it would
+ * first play, so a screen nobody hovers or scrolls to never downloads them:
+ * the screen renders them when this returns `true`, and its timeline starts
+ * once they have loaded.
  */
 export function useScreenAnimation(
   screenRef: RefObject<HTMLElement | null>,
   pages: ScreenPage[],
   config: ScreenAnimationConfig,
-) {
+): boolean {
+  const [wantsAllPages, setWantsAllPages] = useState(pages.length === 1);
   const prefersReducedMotion = usePrefersReducedMotion();
   const canHover = useCanHover();
   const { isPaused: isPausedByVisitor, registerPlayback } = useScreenMotion();
@@ -54,6 +58,7 @@ export function useScreenAnimation(
       config: ScreenAnimationConfig;
     };
     const images = getPageImages(screen);
+    const hasAllPages = images.length === pages.length;
     const playsOnHover = config.trigger === "hover" && canHover;
     const resetsOnLeave = config.onLeave === "reset";
     // Hover and focus follow the surrounding `group`, as the mockup's CSS
@@ -65,16 +70,26 @@ export function useScreenAnimation(
     let measuredSize = "";
     let latestBuild = 0;
     let isVisible = false;
-    // Already engaged when this restarts under a pointer that hasn't moved.
-    let isEngaged = !playsOnHover || hoverTarget.matches(":hover");
+    // Already engaged when this restarts under a pointer that hasn't moved,
+    // or on a focused link, as it does once the other pages are rendered.
+    let isEngaged =
+      !playsOnHover ||
+      hoverTarget.matches(":hover") ||
+      hoverTarget.querySelector(":focus-visible") !== null;
 
     function sync() {
-      playback?.setPlaying(isVisible && isEngaged && !isPausedRef.current);
+      const shouldPlay = isVisible && isEngaged && !isPausedRef.current;
+      if (!hasAllPages) {
+        if (shouldPlay) setWantsAllPages(true);
+        return;
+      }
+      playback?.setPlaying(shouldPlay);
     }
     syncRef.current = sync;
 
     async function build() {
       const buildId = ++latestBuild;
+      if (!hasAllPages) return;
       const isLoaded = await loadPages(images);
       if (buildId !== latestBuild || !isLoaded) return;
 
@@ -93,6 +108,8 @@ export function useScreenAnimation(
         compileScreenTimeline(script, config, pages.length),
       );
       playback.seekToProgress(progress);
+      // Built in answer to a hover, it skips the look at the top as engaging does.
+      if (playsOnHover && isEngaged && !progress) playback.startAtFirstMove();
       unregisterPlayback = registerPlayback();
       sync();
     }
@@ -160,5 +177,14 @@ export function useScreenAnimation(
       hoverTarget.removeEventListener("focusout", handleFocusOut);
       stopPlayback();
     };
-  }, [screenRef, scriptKey, prefersReducedMotion, canHover, registerPlayback]);
+  }, [
+    screenRef,
+    scriptKey,
+    prefersReducedMotion,
+    canHover,
+    registerPlayback,
+    wantsAllPages,
+  ]);
+
+  return wantsAllPages;
 }

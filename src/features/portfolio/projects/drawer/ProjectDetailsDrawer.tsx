@@ -27,6 +27,11 @@ const PREVIEW_STAGE_CLASSNAME = tw`relative flex aspect-[4/3] items-center justi
 const PREVIEW_IMAGE_SIZES =
   "(min-width: 1024px) 50vw, (min-width: 768px) 70vw, 90vw";
 
+// The mockup's share of the preview: 11/12, then 2/3 from `md`.
+const PREVIEW_MOCKUP_CLASSNAME = tw`w-11/12 md:w-2/3`;
+const PREVIEW_MOCKUP_SIZES =
+  "(min-width: 1024px) 33vw, (min-width: 768px) 47vw, 83vw";
+
 type ProjectDetailsDrawerProps = {
   locale: Locale;
   projects: Project[];
@@ -99,7 +104,8 @@ export function ProjectDetailsDrawer({
               locale={locale}
               project={activeProject}
               sizes={PREVIEW_IMAGE_SIZES}
-              mockupClassName="w-11/12 md:w-2/3"
+              mockupClassName={PREVIEW_MOCKUP_CLASSNAME}
+              mockupSizes={PREVIEW_MOCKUP_SIZES}
               linked
             />
           </div>

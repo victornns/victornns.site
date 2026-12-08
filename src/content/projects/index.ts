@@ -9,6 +9,7 @@ import type {
   ProjectInput,
   ProjectsContent,
 } from "@/content/projects/types";
+import { projectVisuals } from "@/content/projects/visuals";
 import { locales, type Locale } from "@/i18n/config";
 
 export type {
@@ -18,6 +19,7 @@ export type {
 export type {
   DesktopDevice,
   DesktopScreenshots,
+  PhoneScreenshots,
   GalleryItem,
   GalleryMockup,
   MockupDevice,
@@ -101,7 +103,7 @@ function getSlugs(id: string): Record<Locale, string> {
 function buildProjects(locale: Locale): Project[] {
   return itemsByLocale[locale].map((item) => {
     const slugs = getSlugs(item.id);
-    return { ...item, slug: slugs[locale], slugs };
+    return { ...item, ...projectVisuals[item.id], slug: slugs[locale], slugs };
   });
 }
 
