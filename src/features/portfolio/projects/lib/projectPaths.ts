@@ -14,7 +14,7 @@ export function getProjectPath(locale: Locale, project: Project): string {
   return getProjectPathBySlug(locale, project.slugs[locale]);
 }
 
-/** Extracts the project slug from a pathname, e.g. `/projetos/foo` -> `"foo"`. Returns `null` outside a project page. */
+/** Extracts the project slug from a pathname, e.g. `/portfolio/projetos/foo` -> `"foo"`. Returns `null` outside a project page. */
 export function getProjectSlugFromPath(
   locale: Locale,
   pathname: string,

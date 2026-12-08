@@ -4,7 +4,7 @@ import {
   locales,
   type Locale,
 } from "@/i18n/config";
-import { getPageIdFromSlug, getPagePath } from "@/i18n/routes";
+import { getPageIdFromSegments, getPagePath } from "@/i18n/routes";
 import { translateSectionHash } from "@/i18n/sections";
 
 /**
@@ -18,20 +18,12 @@ export function translatePathname(
   targetLocale: Locale,
 ): string {
   const segments = pathname.split("/").filter(Boolean);
-  const [root, ...rest] = isValidLocale(segments[0])
-    ? segments.slice(1)
-    : segments;
+  const route = isValidLocale(segments[0]) ? segments.slice(1) : segments;
+  const pageId = getPageIdFromSegments(route);
 
-  if (!root) {
-    return getPagePath(targetLocale, "about");
-  }
-
-  const pageId = getPageIdFromSlug(root);
-  if (pageId) {
-    return getPagePath(targetLocale, pageId);
-  }
-
-  return getLocalizedPath(targetLocale, [root, ...rest].join("/"));
+  return pageId
+    ? getPagePath(targetLocale, pageId)
+    : getLocalizedPath(targetLocale, route.join("/"));
 }
 
 /** Builds the pt/en hrefs for the current location, keeping an About section `#fragment` translated along. */

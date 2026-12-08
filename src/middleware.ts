@@ -2,16 +2,9 @@ import { NextResponse } from "next/server";
 
 import { defaultLocale, isValidLocale } from "@/i18n/config";
 import type { Locale } from "@/i18n/config";
-import { routeAliases } from "@/i18n/routes";
+import { resolveRoute } from "@/i18n/routes";
 
 import type { NextRequest } from "next/server";
-
-/** Reverse of `routeAliases`: the public slug that serves an internal route segment. */
-function findCanonicalSlug(locale: Locale, internalSlug: string) {
-  return Object.entries(routeAliases[locale]).find(
-    ([, internal]) => internal === internalSlug,
-  )?.[0];
-}
 
 /** Forwards the request, tagging it with the resolved locale so pages (notably `not-found`) can read it. */
 function forward(request: NextRequest, locale: Locale, rewriteTo?: URL) {
@@ -28,16 +21,15 @@ export function middleware(request: NextRequest) {
   const [firstSegment] = segments;
   const hasLocalePrefix = isValidLocale(firstSegment);
   const locale: Locale = hasLocalePrefix ? firstSegment : defaultLocale;
-  const [publicSlug, ...rest] = hasLocalePrefix ? segments.slice(1) : segments;
+  const route = hasLocalePrefix ? segments.slice(1) : segments;
+  const { publicSegments, internalSegments } = resolveRoute(locale, route);
 
-  // The canonical path has the locale's public slug and no prefix for the
+  // The canonical path has the page's current public URL and no prefix for the
   // default locale (/pt/x -> /x). Computing it whole keeps every URL to a
   // single redirect instead of one hop per rule.
   const canonicalSegments = [
     ...(locale === defaultLocale ? [] : [locale]),
-    ...(publicSlug
-      ? [findCanonicalSlug(locale, publicSlug) ?? publicSlug, ...rest]
-      : []),
+    ...publicSegments,
   ];
 
   if (canonicalSegments.join("/") !== segments.join("/")) {
@@ -48,11 +40,7 @@ export function middleware(request: NextRequest) {
 
   // Public slugs are translated back to the folder names under
   // `src/app/[locale]/`; the default locale also gets its internal prefix.
-  const internalSegments = publicSlug
-    ? [routeAliases[locale][publicSlug] ?? publicSlug, ...rest]
-    : [];
-
-  if (hasLocalePrefix && internalSegments[0] === publicSlug) {
+  if (hasLocalePrefix && internalSegments.join("/") === route.join("/")) {
     return forward(request, locale);
   }
 

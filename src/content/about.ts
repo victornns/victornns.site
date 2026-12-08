@@ -13,7 +13,7 @@ export type About = {
   highlights: string[];
   /** Bio shown on both the portfolio and curriculo pages. */
   summary: string[];
-  /** Label shown before the portfolio URL on the curriculo page, e.g. "Portfólio: victornns.com/sobre". */
+  /** Label shown before the portfolio URL on the curriculo page, e.g. "Portfólio: victornns.com/portfolio/projetos". */
   onlineVersionLabel: string;
   /** Call to action closing the About section, pointing to the projects page. */
   projectsCta: {

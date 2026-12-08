@@ -16,20 +16,6 @@ const nextConfig: NextConfig = {
     // transformed once and then served from the cache for a month.
     minimumCacheTTL: 60 * 60 * 24 * 31,
   },
-  async redirects() {
-    return [
-      {
-        source: "/",
-        destination: "/sobre",
-        permanent: false,
-      },
-      {
-        source: "/en",
-        destination: "/en/about",
-        permanent: false,
-      },
-    ];
-  },
 };
 
 export default nextConfig;

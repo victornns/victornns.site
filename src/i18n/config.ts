@@ -22,8 +22,8 @@ export function getLocale(value?: string | null): Locale {
 /**
  * Builds a public, locale-aware path for a given external slug. The default
  * locale (pt) has no URL prefix; other locales (e.g. en) are prefixed, e.g.
- * `getLocalizedPath("pt", "projetos")` -> "/projetos",
- * `getLocalizedPath("en", "projects")` -> "/en/projects".
+ * `getLocalizedPath("pt", "curriculo")` -> "/curriculo",
+ * `getLocalizedPath("en", "resume")` -> "/en/resume".
  */
 export function getLocalizedPath(locale: Locale, slug: string): string {
   return locale === defaultLocale ? `/${slug}` : `/${locale}/${slug}`;
