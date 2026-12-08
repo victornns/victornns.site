@@ -15,7 +15,12 @@ import type { ReactNode } from "react";
 
 type FilterButtonVariant = "tab" | "pill";
 
-const FILTER_BUTTON_CLASSNAME = tw`transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black`;
+// Below `lg`, a row of filters scrolls sideways instead of wrapping, bleeding
+// into the page's padding so a cut-off item shows there's more. The vertical
+// padding keeps focus outlines from being clipped.
+const FILTER_ROW_CLASSNAME = tw`-mx-6 flex overflow-x-auto px-6 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden`;
+
+const FILTER_BUTTON_CLASSNAME = tw`shrink-0 whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black`;
 
 const VARIANT_CLASSNAMES: Record<
   FilterButtonVariant,
@@ -100,12 +105,15 @@ export function ProjectFilterControls({
   }
 
   return (
-    <div className="border-t border-neutral-400">
+    <div className="min-w-0 border-t border-neutral-400">
       <div className="flex flex-wrap justify-between gap-x-12 border-b">
         <div
           role="group"
           aria-label={labels.categories}
-          className="flex flex-wrap gap-x-8 gap-y-4 pb-5 pt-7 lg:gap-x-12"
+          className={joinClassNames(
+            FILTER_ROW_CLASSNAME,
+            "gap-x-8 gap-y-4 pb-5 pt-7 lg:gap-x-12",
+          )}
         >
           <FilterButton
             variant="tab"
@@ -139,22 +147,29 @@ export function ProjectFilterControls({
           <div
             role="group"
             aria-labelledby={tagsLabelId}
-            className="flex flex-wrap items-center gap-3"
+            className="flex w-full min-w-0 flex-col gap-3 lg:w-auto lg:flex-row lg:items-center"
           >
-            <span id={tagsLabelId} className="mr-3 text-sm text-neutral-600">
+            <span id={tagsLabelId} className="text-sm text-neutral-600 lg:mr-3">
               {labels.tags}
             </span>
 
-            {options.tags.map(({ id, label }) => (
-              <FilterButton
-                key={id}
-                variant="pill"
-                pressed={filters.tags.includes(id)}
-                onClick={() => toggleTag(id)}
-              >
-                {label}
-              </FilterButton>
-            ))}
+            <div
+              className={joinClassNames(
+                FILTER_ROW_CLASSNAME,
+                "-my-1 gap-3 py-1",
+              )}
+            >
+              {options.tags.map(({ id, label }) => (
+                <FilterButton
+                  key={id}
+                  variant="pill"
+                  pressed={filters.tags.includes(id)}
+                  onClick={() => toggleTag(id)}
+                >
+                  {label}
+                </FilterButton>
+              ))}
+            </div>
           </div>
         )}
 

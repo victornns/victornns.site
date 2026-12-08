@@ -29,13 +29,15 @@ const SECTION_CLASSNAME = tw`-mx-6 overflow-x-clip px-6 lg:-mx-12 lg:px-12`;
 
 const NAV_BUTTON_CLASSNAME = tw`flex size-[52px] shrink-0 items-center justify-center rounded-full border border-black transition-colors duration-500 hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black`;
 
-const SLIDE_IMAGE_SIZES = "(min-width: 1024px) 70vw, 86vw";
+const SLIDE_IMAGE_SIZES =
+  "(min-width: 1024px) 74vw, (min-width: 640px) 86vw, 88vw";
 
 // The mockup's share of the slide: 11/12, then 2/3 from `lg`.
 const SLIDE_MOCKUP_CLASSNAME = tw`mt-[3%] w-11/12 lg:w-2/3`;
-const SLIDE_MOCKUP_SIZES = "(min-width: 1024px) 48vw, 79vw";
+const SLIDE_MOCKUP_SIZES =
+  "(min-width: 1024px) 50vw, (min-width: 640px) 79vw, 81vw";
 
-const SLIDE_CLASSNAME = tw`group relative min-w-0 flex-[0_0_86%] transition-opacity duration-500 ease-out-expo motion-reduce:transition-none lg:flex-[0_0_72%]`;
+const SLIDE_CLASSNAME = tw`group relative min-w-0 flex-[0_0_100%] transition-opacity duration-500 ease-out-expo motion-reduce:transition-none sm:flex-[0_0_86%] lg:flex-[0_0_76%]`;
 
 const STAGE_CLASSNAME = tw`relative flex aspect-square origin-bottom-left items-center justify-center overflow-hidden bg-neutral-100 transition-transform duration-700 ease-out-expo motion-reduce:transition-none sm:aspect-[4/3] lg:aspect-video`;
 
@@ -189,7 +191,7 @@ export function FeaturedProjectsCarousel({
       </div>
 
       <div ref={viewportRef}>
-        <div className="flex touch-pan-y touch-pinch-zoom gap-16">
+        <div className="flex touch-pan-y touch-pinch-zoom gap-6 sm:gap-16 lg:gap-32">
           {projects.map((project, index) => {
             const isSelected = index === selectedIndex;
 
