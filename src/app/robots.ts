@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/i18n/config";
+
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
@@ -8,5 +10,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }
