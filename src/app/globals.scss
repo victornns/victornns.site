@@ -21,6 +21,14 @@
     color: var(--foreground);
     background: var(--background);
   }
+
+  // An open dialog hides the scrollbar. Releasing its gutter lets the drawer
+  // reach the window's edge, while the margin the scroll lock adds to the body
+  // keeps the page in place. Fixed elements make up for it themselves, with
+  // `--removed-body-scroll-bar-size`.
+  html:has(body[data-scroll-locked]) {
+    scrollbar-gutter: auto;
+  }
 }
 
 @layer components {

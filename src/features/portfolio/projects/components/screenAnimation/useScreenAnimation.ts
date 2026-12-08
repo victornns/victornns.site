@@ -22,12 +22,12 @@ const VISIBILITY_THRESHOLD = 0.2;
 
 /**
  * Plays the screen's browsing, scripted from its pages and measured sizes.
- * It plays only while the screen is in view and not paused by the visitor,
- * never with reduced motion, and a hover trigger plays on its own where
- * nothing can hover. A flow's other pages are only wanted once it would
- * first play, so a screen nobody hovers or scrolls to never downloads them:
- * the screen renders them when this returns `true`, and its timeline starts
- * once they have loaded.
+ * It plays only while the screen is in view, not paused by the visitor and
+ * not behind an open dialog, never with reduced motion, and a hover trigger
+ * plays on its own where nothing can hover. A flow's other pages are only
+ * wanted once it would first play, so a screen nobody hovers or scrolls to
+ * never downloads them: the screen renders them when this returns `true`,
+ * and its timeline starts once they have loaded.
  */
 export function useScreenAnimation(
   screenRef: RefObject<HTMLElement | null>,
@@ -77,8 +77,15 @@ export function useScreenAnimation(
       hoverTarget.matches(":hover") ||
       hoverTarget.querySelector(":focus-visible") !== null;
 
+    // A dialog's scroll lock marks the body; screens outside the dialog are
+    // behind its overlay, where playing them only costs repaints.
+    const isBehindDialog = () =>
+      document.body.hasAttribute("data-scroll-locked") &&
+      !screen.closest("[role=dialog]");
+
     function sync() {
-      const shouldPlay = isVisible && isEngaged && !isPausedRef.current;
+      const shouldPlay =
+        isVisible && isEngaged && !isPausedRef.current && !isBehindDialog();
       if (!hasAllPages) {
         if (shouldPlay) setWantsAllPages(true);
         return;
@@ -159,6 +166,11 @@ export function useScreenAnimation(
     );
     intersectionObserver.observe(screen);
 
+    const scrollLockObserver = new MutationObserver(sync);
+    scrollLockObserver.observe(document.body, {
+      attributeFilter: ["data-scroll-locked"],
+    });
+
     if (playsOnHover) {
       hoverTarget.addEventListener("pointerenter", engage);
       hoverTarget.addEventListener("pointerleave", release);
@@ -171,6 +183,7 @@ export function useScreenAnimation(
       syncRef.current = undefined;
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      scrollLockObserver.disconnect();
       hoverTarget.removeEventListener("pointerenter", engage);
       hoverTarget.removeEventListener("pointerleave", release);
       hoverTarget.removeEventListener("focusin", handleFocusIn);

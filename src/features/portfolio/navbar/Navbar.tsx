@@ -67,7 +67,7 @@ export function Navbar({ locale, items, labels }: NavbarProps) {
     <header>
       <nav
         aria-label={labels.navigation}
-        className="fixed inset-x-0 top-0 z-navbar bg-white px-6 lg:px-12"
+        className="fixed left-0 right-[var(--removed-body-scroll-bar-size,0px)] top-0 z-navbar bg-white px-6 lg:px-12"
       >
         <div
           className={joinClassNames(

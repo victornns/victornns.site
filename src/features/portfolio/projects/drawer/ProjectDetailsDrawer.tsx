@@ -54,7 +54,6 @@ export function ProjectDetailsDrawer({
     activeProject,
     currentIndex,
     totalProjects,
-    skipEnterAnimation,
     close,
     goToPrevious,
     goToNext,
@@ -74,7 +73,6 @@ export function ProjectDetailsDrawer({
       closeLabel={closeLabel}
       elevated
       contentClassName={tw`max-w-4xl [--drawer-panel-width:90vw] md:[--drawer-panel-width:70vw] lg:[--drawer-panel-width:50vw]`}
-      skipEnterAnimation={skipEnterAnimation}
     >
       <div className="flex min-h-full flex-col gap-10">
         <header className="flex items-start justify-between gap-6 pr-12">

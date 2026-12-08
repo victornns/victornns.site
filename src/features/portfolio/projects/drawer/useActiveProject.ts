@@ -27,15 +27,6 @@ export function useActiveProject(
   );
   const [open, setOpen] = useState(Boolean(initialProjectId));
 
-  // True only for the very first paint, when the drawer is already open on
-  // load (a direct link or a post-locale-switch reload) rather than from a
-  // click: nothing is visibly opening, so that paint skips the entrance
-  // animation. Cleared right after, so a later close+reopen animates normally.
-  const [skipEnterAnimation, setSkipEnterAnimation] = useState(
-    Boolean(initialProjectId),
-  );
-  useEffect(() => setSkipEnterAnimation(false), []);
-
   useEffect(
     () =>
       subscribeToProjectOpen((projectId) => {
@@ -123,7 +114,6 @@ export function useActiveProject(
       ? getProjectIndex(projects, activeProject.id)
       : -1,
     totalProjects: projects.length,
-    skipEnterAnimation,
     close,
     goToPrevious: () => goTo("previous"),
     goToNext: () => goTo("next"),

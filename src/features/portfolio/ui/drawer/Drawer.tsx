@@ -75,7 +75,7 @@ export function Drawer({
       <Dialog.Portal>
         <Dialog.Overlay
           className={joinClassNames(
-            "fixed inset-0 bg-black/25 backdrop-blur-[2px] data-[state=closed]:animate-overlay-fade-out",
+            "fixed inset-0 bg-black/25 data-[state=closed]:animate-overlay-fade-out lg:backdrop-blur-[2px]",
             overlayZIndexClassName,
             !skipEnterAnimation && "data-[state=open]:animate-overlay-fade-in",
           )}
