@@ -1,7 +1,10 @@
 import Image from "next/image";
 
 import type { Project } from "@/content/projects";
-import { mockupMotionLabels } from "@/content/projects/mockupLabels";
+import {
+  mailClientLabels,
+  mockupMotionLabels,
+} from "@/content/projects/mockupLabels";
 import { ProjectMockup } from "@/features/portfolio/projects/components/ProjectMockup";
 import { ScreenMotionControl } from "@/features/portfolio/projects/components/screenAnimation/ScreenMotionControl";
 import { getPrimaryProjectUrl } from "@/features/portfolio/projects/lib/projectLinks";
@@ -82,6 +85,7 @@ export function ProjectPreview({
       <ProjectMockup
         devices={visual.devices}
         title={project.title}
+        mailLabels={mailClientLabels[locale]}
         sizes={mockupSizes}
         priority={priority}
         className={mockupClassName}

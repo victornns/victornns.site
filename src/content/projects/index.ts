@@ -22,6 +22,8 @@ export type {
   PhoneScreenshots,
   GalleryItem,
   GalleryMockup,
+  MailClientOptions,
+  MailMessage,
   MockupDevice,
   PageTransition,
   Project,

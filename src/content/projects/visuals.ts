@@ -1,8 +1,10 @@
+import { BRADESCO_EMAILS } from "@/content/projects/bradescoEmails";
 import type {
   DesktopDevice,
   GalleryMockup,
   Project,
 } from "@/content/projects/types";
+import { padNumber } from "@/lib/format";
 
 type ProjectVisuals = Pick<Project, "images" | "mockup">;
 
@@ -69,6 +71,7 @@ const ONBOARDING = "banco.bradesco/onboarding-classic";
 const INDIGENAS = "indigenaspor.ai";
 const SURVEYS = "banco.bradesco/pesquisa-satisfacao";
 const BRADESCO_SITES = "banco.bradesco/websites";
+const EMAILS = "banco.bradesco/emails";
 const PROMOS = "banco.bradesco/promocoes";
 const AMEX = "onedigital-478-19_ofertas_amex-b9df3ae11ce7";
 const SUPER_BOWL = "onedigital-560-19_promo-visa-super-bowl-2019-79f8d7ab8902";
@@ -85,6 +88,24 @@ const ARTEC_PRODUCTS_DESKTOP = `/images/projects/${ARTEC}/produtos/desktop-filte
 const ARTEC_PRODUCTS_MOBILE = `/images/projects/${ARTEC}/produtos/mobile-420x2674@2x.avif`;
 const ARTEC_PRODUCTS_TABLET = `/images/projects/${ARTEC}/produtos/tablet-820x2111@2x.avif`;
 const ARTEC_FILTERS_MOBILE = `/images/projects/${ARTEC}/produtos/mobile-filter-mobile-420x1274@2x.avif`;
+
+/** An email of the Bradesco inbox, open in a mail client. */
+function bradescoEmail(open: number): GalleryMockup {
+  const folder = padNumber(open + 1);
+
+  return {
+    images: {
+      // Captured at the email's own width, not the sites' desktop one.
+      desktop: `/images/projects/${EMAILS}/${folder}/desktop-715@2x-fullpage.avif`,
+      mobile: shot(EMAILS, "mobile", folder),
+    },
+    mockup: {
+      desktop: "laptop",
+      animation: "hover",
+      mail: { inbox: BRADESCO_EMAILS, open },
+    },
+  };
+}
 
 function casaVariant(variant: string) {
   return `/images/projects/${CASA}/variantes/variante-${variant}-tablet-421x968@2x.avif`;
@@ -234,6 +255,18 @@ export const projectVisuals: Partial<Record<string, ProjectVisuals>> = {
       ],
     },
     mockup: { desktop: "browser", showAddress: false },
+  },
+
+  "email-marketing-bradesco": {
+    images: {
+      ...bradescoEmail(0).images,
+      gallery: BRADESCO_EMAILS.map((_, index) => ({
+        ...bradescoEmail(index),
+        // An odd count: the first spans the row so the rest pair up.
+        wide: index === 0,
+      })),
+    },
+    mockup: bradescoEmail(0).mockup,
   },
 
   "landing-pages-promocoes-bradesco": {

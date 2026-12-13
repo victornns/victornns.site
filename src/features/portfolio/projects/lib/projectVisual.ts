@@ -1,6 +1,7 @@
 import type {
   DesktopDevice,
   DesktopScreenshots,
+  MailClientOptions,
   MockupDevice,
   PhoneScreenshots,
   Project,
@@ -33,6 +34,8 @@ export type DeviceMockup = {
   phones?: DeviceScreen[];
   /** Shown in the devices' browser bars. */
   address?: string;
+  /** Wraps the desktop and phone screens in a mail client. */
+  mail?: MailClientOptions;
 };
 
 export type ProjectVisual =
@@ -114,6 +117,7 @@ function resolveDevices(project: Project): DeviceMockup {
         )
       : undefined,
     address: getAddress(project),
+    mail: mockup.mail,
   };
 }
 

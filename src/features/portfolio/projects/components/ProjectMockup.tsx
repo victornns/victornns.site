@@ -1,9 +1,15 @@
 import type { DesktopDevice } from "@/content/projects";
+import type { MailClientLabels } from "@/content/projects/mockupLabels";
 import { BrowserFrame } from "@/features/portfolio/projects/components/devices/BrowserFrame";
 import { LaptopFrame } from "@/features/portfolio/projects/components/devices/LaptopFrame";
 import { MonitorFrame } from "@/features/portfolio/projects/components/devices/MonitorFrame";
 import { PhoneFrame } from "@/features/portfolio/projects/components/devices/PhoneFrame";
 import { TabletFrame } from "@/features/portfolio/projects/components/devices/TabletFrame";
+import {
+  DESKTOP_MAIL_PANE_SHARE,
+  DesktopMailClient,
+} from "@/features/portfolio/projects/components/mail/DesktopMailClient";
+import { PhoneMailClient } from "@/features/portfolio/projects/components/mail/PhoneMailClient";
 import {
   BLEED_CLASSNAME,
   getMockupLayout,
@@ -54,6 +60,7 @@ function DeviceSlot({
 type ProjectMockupProps = {
   devices: DeviceMockup;
   title: string;
+  mailLabels: MailClientLabels;
   /** `next/image` sizes of the space the mockup sits in. */
   sizes: string;
   priority?: boolean;
@@ -68,13 +75,33 @@ type ProjectMockupProps = {
 export function ProjectMockup({
   devices,
   title,
+  mailLabels,
   sizes,
   priority,
   className,
 }: ProjectMockupProps) {
-  const { desktop, tablet, phones, address } = devices;
+  const { desktop, tablet, phones, address, mail } = devices;
   const layout = getMockupLayout(devices);
   const screenSizes = (share: number) => scaleImageSizes(sizes, share);
+  const desktopPaneShare = mail ? DESKTOP_MAIL_PANE_SHARE : 1;
+
+  const inDesktopMail = (screen: ReactNode) =>
+    mail ? (
+      <DesktopMailClient mail={mail} labels={mailLabels}>
+        {screen}
+      </DesktopMailClient>
+    ) : (
+      screen
+    );
+
+  const inPhoneMail = (screen: ReactNode) =>
+    mail ? (
+      <PhoneMailClient mail={mail} labels={mailLabels}>
+        {screen}
+      </PhoneMailClient>
+    ) : (
+      screen
+    );
 
   return (
     <div
@@ -87,13 +114,15 @@ export function ProjectMockup({
     >
       {desktop && layout.bleeds && (
         <BrowserFrame address={address} fill className="h-full">
-          <MockupScreen
-            {...desktop.screens[0]}
-            device="desktop"
-            title={title}
-            sizes={screenSizes(layout.desktops[0].width)}
-            priority={priority}
-          />
+          {inDesktopMail(
+            <MockupScreen
+              {...desktop.screens[0]}
+              device="desktop"
+              title={title}
+              sizes={screenSizes(layout.desktops[0].width * desktopPaneShare)}
+              priority={priority}
+            />,
+          )}
         </BrowserFrame>
       )}
 
@@ -107,13 +136,19 @@ export function ProjectMockup({
             <DeviceSlot key={index} layout={slot}>
               {/* Only the main desktop shows the address; the others would repeat it. */}
               <DesktopFrame address={index === 0 ? address : undefined}>
-                <MockupScreen
-                  {...screen}
-                  device="desktop"
-                  title={title}
-                  sizes={screenSizes(slot.width * SCREEN_SHARES[desktop.frame])}
-                  priority={priority && index === 0}
-                />
+                {inDesktopMail(
+                  <MockupScreen
+                    {...screen}
+                    device="desktop"
+                    title={title}
+                    sizes={screenSizes(
+                      slot.width *
+                        SCREEN_SHARES[desktop.frame] *
+                        desktopPaneShare,
+                    )}
+                    priority={priority && index === 0}
+                  />,
+                )}
               </DesktopFrame>
             </DeviceSlot>
           );
@@ -139,13 +174,15 @@ export function ProjectMockup({
         return (
           <DeviceSlot key={index} layout={slot}>
             <PhoneFrame address={address}>
-              <MockupScreen
-                {...screen}
-                device="phone"
-                title={title}
-                sizes={screenSizes(slot.width * SCREEN_SHARES.phone)}
-                priority={priority}
-              />
+              {inPhoneMail(
+                <MockupScreen
+                  {...screen}
+                  device="phone"
+                  title={title}
+                  sizes={screenSizes(slot.width * SCREEN_SHARES.phone)}
+                  priority={priority}
+                />,
+              )}
             </PhoneFrame>
           </DeviceSlot>
         );

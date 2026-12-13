@@ -81,6 +81,19 @@ export type ScreenAnimationOptions = {
   onLeave?: "reset" | "pause";
 };
 
+export type MailMessage = {
+  sender: string;
+  subject: string;
+  /** Snippet shown under the subject in the inbox list. */
+  preview: string;
+};
+
+export type MailClientOptions = {
+  inbox: MailMessage[];
+  /** Index in `inbox` of the message the screenshots show. */
+  open: number;
+};
+
 /** A trigger alone keeps the default timing. */
 export type ScreenAnimation = ScreenAnimationTrigger | ScreenAnimationOptions;
 
@@ -123,6 +136,11 @@ export type ProjectMockupOptions = {
   phone?: boolean;
   /** Shows the project's address in the devices' browser bars; `true` by default. */
   showAddress?: boolean;
+  /**
+   * Shows the desktop and phone screenshots as a message open in a mail
+   * client, for email projects.
+   */
+  mail?: MailClientOptions;
   /**
    * Browsing animation of every device's screen, or of each device on its
    * own; disabled by default. A single screenshot no taller than its screen

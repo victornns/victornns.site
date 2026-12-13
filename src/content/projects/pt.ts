@@ -149,6 +149,17 @@ export const ptProjectItems: ProjectInput[] = [
     tags: ["onboarding", "performance"],
   },
   {
+    id: "email-marketing-bradesco",
+    title: "E-mail marketing Bradesco",
+    date: "2026",
+    summary: [
+      "Campanhas de e-mail marketing em HTML para os segmentos Bradesco Principal e Prime, com versões responsivas e conteúdo personalizado, sobre investimentos, crédito, previdência, seguros, Open Finance e parcerias.",
+    ],
+    technologies: ["HTML para e-mail", "AMPscript"],
+    category: "emailDevelopment",
+    tags: [],
+  },
+  {
     id: "pesquisas-satisfacao-websites-bradesco",
     title: "Pesquisas de satisfação e websites Bradesco",
     organizationId: "one-bra-agency",
