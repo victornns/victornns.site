@@ -149,6 +149,17 @@ export const enProjectItems: ProjectInput[] = [
     tags: ["onboarding", "performance"],
   },
   {
+    id: "pesquisas-satisfacao-websites-bradesco",
+    title: "Bradesco satisfaction surveys and websites",
+    organizationId: "one-bra-agency",
+    date: "2024",
+    summary: [
+      "Satisfaction surveys, forms and websites for Bradesco, including questionnaires about Open Finance and the Bradesco Prime experience, investment portfolios, unlocking INSS benefits, a customer welcome page, and insurance and savings-bond campaigns.",
+    ],
+    category: "website",
+    tags: [],
+  },
+  {
     id: "landing-page-indigenas-por-ai",
     title: "Indígenas por A.I. landing page",
     organizationId: "one-digital-agency",

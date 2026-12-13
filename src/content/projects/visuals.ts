@@ -67,6 +67,8 @@ const DVL = "constelacaodvl.com.br";
 const DIA = "franquiadia.com.br";
 const ONBOARDING = "banco.bradesco/onboarding-classic";
 const INDIGENAS = "indigenaspor.ai";
+const SURVEYS = "banco.bradesco/pesquisa-satisfacao";
+const BRADESCO_SITES = "banco.bradesco/websites";
 const PROMOS = "banco.bradesco/promocoes";
 const AMEX = "onedigital-478-19_ofertas_amex-b9df3ae11ce7";
 const SUPER_BOWL = "onedigital-560-19_promo-visa-super-bowl-2019-79f8d7ab8902";
@@ -201,6 +203,37 @@ export const projectVisuals: Partial<Record<string, ProjectVisuals>> = {
       ],
     },
     mockup: { desktop: "laptop", animation: "hover" },
+  },
+
+  "pesquisas-satisfacao-websites-bradesco": {
+    images: {
+      desktop: [
+        shot(BRADESCO_SITES, "desktop", "01"),
+        shot(BRADESCO_SITES, "desktop", "07"),
+        shot(SURVEYS, "desktop", "01"),
+      ],
+      mobile: [
+        shot(SURVEYS, "mobile", "02"),
+        shot(BRADESCO_SITES, "mobile", "04"),
+      ],
+      gallery: [
+        galleryPage(SURVEYS, "01"),
+        // This survey was only captured on a phone.
+        {
+          images: { mobile: shot(SURVEYS, "mobile", "02") },
+          mockup: { animation: "hover" },
+        },
+        galleryPage(BRADESCO_SITES, "01"),
+        galleryPage(BRADESCO_SITES, "02"),
+        galleryPage(BRADESCO_SITES, "03"),
+        galleryPage(BRADESCO_SITES, "04"),
+        galleryPage(BRADESCO_SITES, "05"),
+        galleryPage(BRADESCO_SITES, "06"),
+        galleryPage(BRADESCO_SITES, "07"),
+        galleryPage(BRADESCO_SITES, "08"),
+      ],
+    },
+    mockup: { desktop: "browser", showAddress: false },
   },
 
   "landing-pages-promocoes-bradesco": {

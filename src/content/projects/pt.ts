@@ -149,6 +149,17 @@ export const ptProjectItems: ProjectInput[] = [
     tags: ["onboarding", "performance"],
   },
   {
+    id: "pesquisas-satisfacao-websites-bradesco",
+    title: "Pesquisas de satisfação e websites Bradesco",
+    organizationId: "one-bra-agency",
+    date: "2024",
+    summary: [
+      "Pesquisas de satisfação, formulários e websites do Bradesco, como as consultas sobre Open Finance e a experiência no Bradesco Prime, carteiras de investimento, desbloqueio do benefício do INSS, boas-vindas a clientes e campanhas de seguros e capitalização.",
+    ],
+    category: "website",
+    tags: [],
+  },
+  {
     id: "landing-page-indigenas-por-ai",
     title: "Landing page Indígenas por A.I.",
     organizationId: "one-digital-agency",
