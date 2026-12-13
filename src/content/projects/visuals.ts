@@ -56,6 +56,7 @@ const AZA8 = "aza8.com.br";
 const SAO_LUCAS = "saolucas.com.br";
 const VPL = "vplprotecao.com.br";
 const DIGIMAIS = "bancodigimais.com.br";
+const ARTEC = "artecrevestimentos.com.br";
 const M2B = "m2bpro.com.br";
 const KT = "kt.com.br";
 const CASA = "produtos.casacortinasepersianas.com.br";
@@ -77,6 +78,11 @@ const PONTOS = "onedigital-614_19_promo_gaste_ganhe_2019-30e94515b97b";
 const AGRO_DESKTOP = `/images/projects/${PROMOS}/${AGRO}/bradesco-forca-no-campo-desktop-1265x3936@1x.avif`;
 const CARTAO_VIRTUAL = `/images/projects/${PROMOS}/onedigital_cartao-virtual/bradesco-cartao-virtual-desktop-1265x3886@1x.avif`;
 const SINAI = "sinaiasset.com.br";
+// The only desktop-width capture of this page has the filters open.
+const ARTEC_PRODUCTS_DESKTOP = `/images/projects/${ARTEC}/produtos/desktop-filter-desktop-1440x2498@2x.avif`;
+const ARTEC_PRODUCTS_MOBILE = `/images/projects/${ARTEC}/produtos/mobile-420x2674@2x.avif`;
+const ARTEC_PRODUCTS_TABLET = `/images/projects/${ARTEC}/produtos/tablet-820x2111@2x.avif`;
+const ARTEC_FILTERS_MOBILE = `/images/projects/${ARTEC}/produtos/mobile-filter-mobile-420x1274@2x.avif`;
 
 function casaVariant(variant: string) {
   return `/images/projects/${CASA}/variantes/variante-${variant}-tablet-421x968@2x.avif`;
@@ -257,7 +263,52 @@ export const projectVisuals: Partial<Record<string, ProjectVisuals>> = {
   },
 
   "cms-artec-revestimentos": {
-    mockup: { desktop: "monitor" },
+    images: {
+      desktop: {
+        pages: [
+          { src: shot(ARTEC, "desktop"), click: { x: 0.14, y: 0.508 } },
+          { src: ARTEC_PRODUCTS_DESKTOP, click: { x: 0.671, y: 0.192 } },
+          shot(ARTEC, "desktop", "produto/example"),
+        ],
+      },
+      mobile: {
+        pages: [
+          { src: shot(ARTEC, "mobile"), click: { x: 0.5, y: 0.483 } },
+          { src: ARTEC_PRODUCTS_MOBILE, click: { x: 0.681, y: 0.18 } },
+          shot(ARTEC, "mobile", "produto/example"),
+        ],
+      },
+      gallery: [
+        galleryShowcase(ARTEC, "sobre", "monitor"),
+        {
+          images: {
+            desktop: ARTEC_PRODUCTS_DESKTOP,
+            tablet: ARTEC_PRODUCTS_TABLET,
+            mobile: ARTEC_PRODUCTS_MOBILE,
+          },
+          mockup: { desktop: "monitor", animation: "hover" },
+          wide: true,
+        },
+        galleryShowcase(ARTEC, "produto/example", "monitor"),
+        galleryShowcase(ARTEC, "ambientes", "monitor"),
+        {
+          // Opening the product filters on a phone.
+          images: {
+            mobile: {
+              pages: [
+                { src: ARTEC_PRODUCTS_MOBILE, click: { x: 0.16, y: 0.095 } },
+                { src: ARTEC_FILTERS_MOBILE, stops: [0] },
+              ],
+            },
+          },
+          mockup: {
+            showAddress: false,
+            animation: { trigger: "hover", transition: "fade" },
+          },
+        },
+      ],
+    },
+    mockup: { desktop: "monitor", animation: "hover" },
   },
 
   "cms-institucional-para-m2b-pro": {
