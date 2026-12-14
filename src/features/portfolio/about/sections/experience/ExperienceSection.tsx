@@ -34,7 +34,6 @@ type ExperienceItemProps = {
   experience: Experience;
   present: string;
   technologiesLabel: string;
-  mainClientLabel: string;
   contractTypeLabel: string;
   contractTypeLabels: Record<Experience["contractType"], string>;
 };
@@ -43,7 +42,6 @@ function ExperienceItem({
   experience,
   present,
   technologiesLabel,
-  mainClientLabel,
   contractTypeLabel,
   contractTypeLabels,
 }: ExperienceItemProps) {
@@ -70,20 +68,16 @@ function ExperienceItem({
           )}
 
           <div className="mt-2">
-            {experience.mainClient && (
-              <UICard.Meta
-                label={mainClientLabel}
-                items={[experience.mainClient]}
-              />
-            )}
             <UICard.Meta
               label={contractTypeLabel}
               items={[contractTypeLabels[experience.contractType]]}
             />
-            <UICard.Meta
-              label={technologiesLabel}
-              items={experience.technologies}
-            />
+            {experience.technologies && (
+              <UICard.Meta
+                label={technologiesLabel}
+                items={experience.technologies}
+              />
+            )}
           </div>
         </div>
       </UISplitColumns>
@@ -107,7 +101,6 @@ export function ExperienceSection({ locale }: ExperienceSectionProps) {
               experience={experience}
               present={common.present}
               technologiesLabel={experiences.technologiesLabel}
-              mainClientLabel={experiences.mainClientLabel}
               contractTypeLabel={experiences.contractTypeLabel}
               contractTypeLabels={experiences.contractTypeLabels}
             />

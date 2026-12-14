@@ -9,6 +9,14 @@ export type OrganizationType = {
 
 export const organizations = [
   {
+    id: "almapbbdo-agency",
+    name: {
+      full: "AlmapBBDO",
+      display: "AlmapBBDO",
+    },
+    link: "https://www.almapbbdo.com.br/",
+  },
+  {
     id: "one-bra-agency",
     name: {
       full: "Bespoke One.bra (Leo Burnett)",

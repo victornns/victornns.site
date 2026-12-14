@@ -5,9 +5,10 @@ export type ContractType = "CLT" | "PJ";
 
 export type Experience = {
   id: string;
+  /** Lists the experience on the portfolio and the resume; `true` by default. */
+  visible?: boolean;
   role: string;
   organizationId: OrganizationId;
-  mainClient?: string;
   contractType: ContractType;
   period: {
     start: string;
@@ -16,14 +17,13 @@ export type Experience = {
   };
   summary: string[];
   highlights?: string[];
-  technologies: string[];
+  technologies?: string[];
 };
 
 export type ExperiencesContent = {
   title: string;
   description: string;
   technologiesLabel: string;
-  mainClientLabel: string;
   contractTypeLabel: string;
   contractTypeLabels: Record<ContractType, string>;
   items: Experience[];
@@ -34,7 +34,6 @@ export const experiencesContent: Record<Locale, ExperiencesContent> = {
     title: "Experiência",
     description: "Histórico profissional",
     technologiesLabel: "Stack principal",
-    mainClientLabel: "Cliente",
     contractTypeLabel: "Contratação",
     contractTypeLabels: {
       CLT: "CLT",
@@ -42,10 +41,23 @@ export const experiencesContent: Record<Locale, ExperiencesContent> = {
     },
     items: [
       {
+        id: "almapbbdo-senior-frontend-engineer",
+        role: "Senior Frontend Engineer",
+        organizationId: "almapbbdo-agency",
+        contractType: "CLT",
+        period: {
+          start: "Fev.2026",
+          end: "Dez.2026",
+          total: "11 meses",
+        },
+        summary: [
+          "Atuação em operação dedicada ao Bradesco, com foco na arquitetura e construção de soluções frontend para aplicações web de alto tráfego, contribuindo com decisões técnicas e a evolução dos projetos.",
+        ],
+      },
+      {
         id: "one-bra-frontend-developer",
-        role: "Frontend Engineer",
+        role: "Senior Frontend Engineer",
         organizationId: "one-bra-agency",
-        mainClient: "Bradesco",
         contractType: "CLT",
         period: {
           start: "Out.2023",
@@ -102,9 +114,9 @@ export const experiencesContent: Record<Locale, ExperiencesContent> = {
       },
       {
         id: "digimais-fullstack-software-engineer",
+        visible: false,
         role: "Full-Stack Software Engineer (Frontend-Leaning)",
         organizationId: "banco-digimais",
-        mainClient: "Banco Digimais",
         contractType: "PJ",
         period: {
           start: "Out.2023",
@@ -134,7 +146,6 @@ export const experiencesContent: Record<Locale, ExperiencesContent> = {
         id: "one-digital-frontend-developer",
         role: "Mid-level Frontend Developer",
         organizationId: "one-digital-agency",
-        mainClient: "Bradesco",
         contractType: "CLT",
         period: {
           start: "Jun.2019",
@@ -225,7 +236,6 @@ export const experiencesContent: Record<Locale, ExperiencesContent> = {
     title: "Experience",
     description: "Professional Experience",
     technologiesLabel: "Core Technologies",
-    mainClientLabel: "Client",
     contractTypeLabel: "Employment",
     contractTypeLabels: {
       CLT: "Full-time Employee",
@@ -233,10 +243,23 @@ export const experiencesContent: Record<Locale, ExperiencesContent> = {
     },
     items: [
       {
+        id: "almapbbdo-senior-frontend-engineer",
+        role: "Senior Frontend Engineer",
+        organizationId: "almapbbdo-agency",
+        contractType: "CLT",
+        period: {
+          start: "Feb.2026",
+          end: "Dec.2026",
+          total: "11 mos",
+        },
+        summary: [
+          "Work in an operation dedicated to Bradesco, focused on architecting and building frontend solutions for high-traffic web applications, contributing to technical decisions and the evolution of the projects.",
+        ],
+      },
+      {
         id: "one-bra-frontend-developer",
-        role: "Frontend Engineer",
+        role: "Senior Frontend Engineer",
         organizationId: "one-bra-agency",
-        mainClient: "Bradesco",
         contractType: "CLT",
         period: {
           start: "Oct.2023",
@@ -293,9 +316,9 @@ export const experiencesContent: Record<Locale, ExperiencesContent> = {
       },
       {
         id: "digimais-fullstack-software-engineer",
+        visible: false,
         role: "Full-Stack Software Engineer (Frontend-Leaning)",
         organizationId: "banco-digimais",
-        mainClient: "Banco Digimais",
         contractType: "PJ",
         period: {
           start: "Oct.2023",
@@ -325,7 +348,6 @@ export const experiencesContent: Record<Locale, ExperiencesContent> = {
         id: "one-digital-frontend-developer",
         role: "Mid-level Frontend Developer",
         organizationId: "one-digital-agency",
-        mainClient: "Bradesco",
         contractType: "CLT",
         period: {
           start: "Jun.2019",

@@ -9,10 +9,7 @@ import { formatPeriod } from "@/lib/format";
 
 type ExperienceLabels = Pick<
   ExperiencesContent,
-  | "technologiesLabel"
-  | "mainClientLabel"
-  | "contractTypeLabel"
-  | "contractTypeLabels"
+  "technologiesLabel" | "contractTypeLabel" | "contractTypeLabels"
 >;
 
 type ExperienceEntryProps = {
@@ -29,7 +26,6 @@ function ExperienceEntry({
   const {
     role,
     organizationId,
-    mainClient,
     contractType,
     period,
     summary,
@@ -50,10 +46,7 @@ function ExperienceEntry({
           organizationId={organizationId}
         />
 
-        <UIParagraphs
-          data={summary}
-          className="mt-2 gap-2"
-        />
+        <UIParagraphs data={summary} className="mt-2 gap-2" />
 
         {highlights && (
           <ul className="mt-2 list-disc space-y-1 pl-6">
@@ -66,14 +59,13 @@ function ExperienceEntry({
         )}
 
         <dl className="mt-2 break-before-avoid-page break-inside-avoid-page space-y-0.5 text-xs text-muted">
-          {mainClient && (
-            <ResumeMeta label={labels.mainClientLabel} items={[mainClient]} />
-          )}
           <ResumeMeta
             label={labels.contractTypeLabel}
             items={[labels.contractTypeLabels[contractType]]}
           />
-          <ResumeMeta label={labels.technologiesLabel} items={technologies} />
+          {technologies && (
+            <ResumeMeta label={labels.technologiesLabel} items={technologies} />
+          )}
         </dl>
       </article>
     </li>
