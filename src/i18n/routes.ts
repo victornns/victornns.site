@@ -106,6 +106,11 @@ export function isWithinPage(
   return pathname === pagePath || pathname.startsWith(`${pagePath}/`);
 }
 
+/** The portfolio's short address, which leads to its landing page. */
+export function getPortfolioUrl(locale: Locale): string {
+  return getLocalizedUrl(locale, PORTFOLIO_SEGMENT);
+}
+
 export function getPageUrl(locale: Locale, pageId: PageId): string {
   return getLocalizedUrl(locale, getPageSlugPath(locale, pageId));
 }
