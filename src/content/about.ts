@@ -13,10 +13,12 @@ export type About = {
   highlights: string[];
   /** Bio shown on both the portfolio and curriculo pages. */
   summary: string[];
-  /** Label shown before the portfolio URL on the curriculo page, e.g. "Portfólio: victornns.com/portfolio/projetos". */
+  /** Label shown before the portfolio URL on the curriculo page, e.g. "Portfólio: victornns.com/portfolio". */
   onlineVersionLabel: string;
   /** Call to action closing the About section, pointing to the projects page. */
   projectsCta: {
+    /** Shows the call to action; `true` by default. */
+    visible?: boolean;
     title: string;
     description: string;
     linkLabel: string;
@@ -54,6 +56,7 @@ export const aboutContent: Record<Locale, About> = {
     ],
     onlineVersionLabel: "Portfólio",
     projectsCta: {
+      visible: false,
       title: "Um pouco do que construí.",
       description:
         "Uma seleção de sites, landing pages e plataformas que desenvolvi, com o contexto e as tecnologias de cada projeto.",
@@ -84,6 +87,7 @@ export const aboutContent: Record<Locale, About> = {
     ],
     onlineVersionLabel: "Portfolio",
     projectsCta: {
+      visible: false,
       title: "A bit of what I've built.",
       description:
         "A selection of websites, landing pages and platforms I've developed, with the context and technologies behind each project.",

@@ -14,18 +14,21 @@ type AboutSectionProps = {
 
 export function AboutSection({ locale }: AboutSectionProps) {
   const { about, contacts, location } = getContent(locale);
+  const { visible: showsProjectsCta = true } = about.projectsCta;
 
   return (
     <UISection id={getSectionFragment(locale, "about")} className="grid gap-12">
       <AboutHeader role={about.role} contacts={contacts} location={location} />
       <AboutHighlights items={about.highlights} />
       <AboutBio title={about.title} paragraphs={about.summary} />
-      <AboutProjectsCta
-        title={about.projectsCta.title}
-        description={about.projectsCta.description}
-        linkLabel={about.projectsCta.linkLabel}
-        href={getPagePath(locale, "projects")}
-      />
+      {showsProjectsCta && (
+        <AboutProjectsCta
+          title={about.projectsCta.title}
+          description={about.projectsCta.description}
+          linkLabel={about.projectsCta.linkLabel}
+          href={getPagePath(locale, "projects")}
+        />
+      )}
     </UISection>
   );
 }
