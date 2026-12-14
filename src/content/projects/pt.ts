@@ -2,6 +2,58 @@ import type { ProjectInput } from "@/content/projects/types";
 
 export const ptProjectItems: ProjectInput[] = [
   {
+    id: "ebook-creator",
+    title: "Ebook Creator",
+    date: "Abr.2026",
+    links: {
+      preview: { url: "https://ebook-creator-demo.vercel.app/" },
+      repository: { url: "https://github.com/victornns/ebook-creator" },
+    },
+    summary: [
+      "Gerador de e-books open source em que conteúdo e tema são escritos em TypeScript, com blocos reutilizáveis, paginação própria, preview no navegador e exportação para PDF e EPUB3.",
+    ],
+    technologies: [
+      "React.js",
+      "Next.js",
+      "TypeScript",
+      "Tailwind",
+      "Playwright",
+      "PDF",
+      "EPUB3",
+    ],
+    category: "webApp",
+    tags: [
+      "openSource",
+      "personal",
+      "react",
+      "nextjs",
+      "typescript",
+      "tailwind",
+    ],
+  },
+  {
+    id: "browser-capture-cli",
+    title: "Browser Capture CLI",
+    date: "Nov.2025",
+    links: {
+      repository: { url: "https://github.com/victornns/browser-capture-cli" },
+    },
+    summary: [
+      "Ferramenta open source de linha de comando e biblioteca Node.js que rastreia sites e gera capturas de tela responsivas em alta resolução, de página inteira, em PNG, WebP, AVIF ou JPEG.",
+    ],
+    technologies: [
+      "Node.js",
+      "TypeScript",
+      "Puppeteer",
+      "Sharp",
+      "Zod",
+      "Vitest",
+      "CLI",
+    ],
+    category: "developerTool",
+    tags: ["openSource", "personal", "typescript"],
+  },
+  {
     id: "onepage-institucional-aza8",
     title: "One Page institucional Aza8",
     organizationId: "aza8-agency",
@@ -58,6 +110,42 @@ export const ptProjectItems: ProjectInput[] = [
     category: "landingPage",
     tags: ["institutional", "seo", "performance", "vue"],
     highlight: true,
+  },
+  {
+    id: "nextjs-markdown-blog-starter",
+    title: "Next.js Markdown Blog Starter",
+    date: "Abr.2025",
+    links: {
+      preview: { url: "https://nextjs-markdown-blog-starter.vercel.app/" },
+      repository: {
+        url: "https://github.com/victornns/nextjs-markdown-blog-starter",
+      },
+    },
+    summary: [
+      "Base open source para blogs com Next.js, TypeScript e Markdown, com geração estática, categorias e foco em SEO e performance. A arquitetura inicial foi planejada em colaboração com IA.",
+    ],
+    technologies: [
+      "Next.js",
+      "React.js",
+      "TypeScript",
+      "Tailwind",
+      "Sass",
+      "Markdown",
+      "Docker",
+      "SEO",
+    ],
+    category: "website",
+    tags: [
+      "openSource",
+      "personal",
+      "blog",
+      "ssg",
+      "seo",
+      "react",
+      "nextjs",
+      "typescript",
+      "tailwind",
+    ],
   },
   {
     id: "landing-page-vpl-protecao-veicular",

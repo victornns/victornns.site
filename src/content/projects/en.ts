@@ -2,6 +2,58 @@ import type { ProjectInput } from "@/content/projects/types";
 
 export const enProjectItems: ProjectInput[] = [
   {
+    id: "ebook-creator",
+    title: "Ebook Creator",
+    date: "Apr.2026",
+    links: {
+      preview: { url: "https://ebook-creator-demo.vercel.app/" },
+      repository: { url: "https://github.com/victornns/ebook-creator" },
+    },
+    summary: [
+      "Open source ebook generator where content and theme are written in TypeScript, with reusable blocks, custom pagination, in-browser preview and PDF and EPUB3 export.",
+    ],
+    technologies: [
+      "React.js",
+      "Next.js",
+      "TypeScript",
+      "Tailwind",
+      "Playwright",
+      "PDF",
+      "EPUB3",
+    ],
+    category: "webApp",
+    tags: [
+      "openSource",
+      "personal",
+      "react",
+      "nextjs",
+      "typescript",
+      "tailwind",
+    ],
+  },
+  {
+    id: "browser-capture-cli",
+    title: "Browser Capture CLI",
+    date: "Nov.2025",
+    links: {
+      repository: { url: "https://github.com/victornns/browser-capture-cli" },
+    },
+    summary: [
+      "Open source command-line tool and Node.js library that crawls websites and takes high-resolution, responsive, full-page screenshots in PNG, WebP, AVIF or JPEG.",
+    ],
+    technologies: [
+      "Node.js",
+      "TypeScript",
+      "Puppeteer",
+      "Sharp",
+      "Zod",
+      "Vitest",
+      "CLI",
+    ],
+    category: "developerTool",
+    tags: ["openSource", "personal", "typescript"],
+  },
+  {
     id: "onepage-institucional-aza8",
     title: "Aza8 Institutional One-Page Site",
     organizationId: "aza8-agency",
@@ -58,6 +110,42 @@ export const enProjectItems: ProjectInput[] = [
     category: "landingPage",
     tags: ["institutional", "seo", "performance", "vue"],
     highlight: true,
+  },
+  {
+    id: "nextjs-markdown-blog-starter",
+    title: "Next.js Markdown Blog Starter",
+    date: "Apr.2025",
+    links: {
+      preview: { url: "https://nextjs-markdown-blog-starter.vercel.app/" },
+      repository: {
+        url: "https://github.com/victornns/nextjs-markdown-blog-starter",
+      },
+    },
+    summary: [
+      "Open source blog starter built with Next.js, TypeScript and Markdown, with static generation, categories and a focus on SEO and performance. Its initial architecture was planned in collaboration with AI.",
+    ],
+    technologies: [
+      "Next.js",
+      "React.js",
+      "TypeScript",
+      "Tailwind",
+      "Sass",
+      "Markdown",
+      "Docker",
+      "SEO",
+    ],
+    category: "website",
+    tags: [
+      "openSource",
+      "personal",
+      "blog",
+      "ssg",
+      "seo",
+      "react",
+      "nextjs",
+      "typescript",
+      "tailwind",
+    ],
   },
   {
     id: "landing-page-vpl-protecao-veicular",

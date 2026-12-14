@@ -9,6 +9,7 @@ export const PROJECT_CATEGORIES = {
   portal: { pt: "Portal", en: "Portal" },
   ecommerce: { pt: "E-commerce", en: "E-commerce" },
   designSystem: { pt: "Design System", en: "Design System" },
+  developerTool: { pt: "Ferramenta Dev", en: "Developer Tool" },
   emailDevelopment: { pt: "E-mail Development", en: "Email Development" },
 } as const satisfies Record<string, LocalizedLabel>;
 

@@ -6,14 +6,22 @@ type ProjectActionsProps = {
   links: ProjectActionLinks;
   viewProjectLabel: string;
   previewLabel: string;
+  repositoryLabel: string;
 };
 
 export function ProjectActions({
   links,
   viewProjectLabel,
   previewLabel,
+  repositoryLabel,
 }: ProjectActionsProps) {
-  const { primaryUrl, officialUrl, previewUrl, showPreviewAction } = links;
+  const {
+    primaryUrl,
+    officialUrl,
+    previewUrl,
+    repositoryUrl,
+    showPreviewAction,
+  } = links;
 
   if (!primaryUrl && !officialUrl && !showPreviewAction) {
     return null;
@@ -38,6 +46,16 @@ export function ProjectActions({
           className="inline-flex items-center justify-center border px-5 py-3 text-sm transition hover:border-black"
         >
           {sanitizeUrlForDisplay(officialUrl)}
+        </UILink>
+      )}
+
+      {repositoryUrl && repositoryUrl !== primaryUrl && (
+        <UILink
+          href={repositoryUrl}
+          underline={false}
+          className="inline-flex items-center justify-center border px-5 py-3 text-sm transition hover:border-black"
+        >
+          {repositoryLabel}
         </UILink>
       )}
 

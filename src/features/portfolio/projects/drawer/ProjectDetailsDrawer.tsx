@@ -134,6 +134,7 @@ export function ProjectDetailsDrawer({
           links={links}
           viewProjectLabel={labels.viewProject}
           previewLabel={labels.preview}
+          repositoryLabel={labels.repository}
         />
       </div>
     </Drawer>

@@ -54,6 +54,9 @@ function galleryShowcase(
   };
 }
 
+const EBOOK_CREATOR = "ebook-creator-demo.vercel.app";
+const BLOG_STARTER = "nextjs-markdown-blog-starter.vercel.app";
+const BROWSER_CAPTURE = "github.com/browser-capture-cli";
 const AZA8 = "aza8.com.br";
 const SAO_LUCAS = "saolucas.com.br";
 const VPL = "vplprotecao.com.br";
@@ -116,6 +119,84 @@ function casaVariant(variant: string) {
  * Click positions and scroll stops are measured on the screenshots themselves.
  */
 export const projectVisuals: Partial<Record<string, ProjectVisuals>> = {
+  // The ebook pages are wider than a phone's screen, so the preview is only
+  // shown on desktop.
+  "ebook-creator": {
+    images: {
+      desktop: {
+        pages: [
+          { src: shot(EBOOK_CREATOR, "desktop"), click: { x: 0.33, y: 0.435 } },
+          {
+            src: shot(EBOOK_CREATOR, "desktop", "preview/demo"),
+            stops: [0.2, 0.4],
+          },
+        ],
+      },
+      tablet: shot(EBOOK_CREATOR, "tablet"),
+      mobile: shot(EBOOK_CREATOR, "mobile"),
+      gallery: [
+        {
+          images: {
+            desktop: shot(EBOOK_CREATOR, "desktop", "preview/demo"),
+          },
+          mockup: { desktop: "laptop", animation: "hover" },
+          wide: true,
+        },
+        {
+          images: {
+            desktop: shot(EBOOK_CREATOR, "desktop", "preview/covers-showcase"),
+          },
+          mockup: { desktop: "laptop", animation: "hover" },
+        },
+        {
+          images: {
+            desktop: shot(
+              EBOOK_CREATOR,
+              "desktop",
+              "preview/components-reference",
+            ),
+          },
+          mockup: { desktop: "laptop", animation: "hover" },
+        },
+      ],
+    },
+    mockup: { desktop: "laptop", animation: "hover" },
+  },
+
+  "browser-capture-cli": {
+    images: { desktop: shot(BROWSER_CAPTURE, "desktop") },
+    mockup: { desktop: "laptop", showAddress: false },
+  },
+
+  "nextjs-markdown-blog-starter": {
+    images: {
+      desktop: {
+        pages: [
+          { src: shot(BLOG_STARTER, "desktop"), click: { x: 0.495, y: 0.106 } },
+          {
+            src: shot(BLOG_STARTER, "desktop", "modern-javascript-features"),
+            stops: [0.4],
+          },
+        ],
+      },
+      tablet: shot(BLOG_STARTER, "tablet"),
+      mobile: {
+        pages: [
+          { src: shot(BLOG_STARTER, "mobile"), click: { x: 0.42, y: 0.164 } },
+          {
+            src: shot(BLOG_STARTER, "mobile", "modern-javascript-features"),
+            stops: [0.3],
+          },
+        ],
+      },
+      gallery: [
+        galleryPage(BLOG_STARTER, "javascript"),
+        galleryPage(BLOG_STARTER, "modern-javascript-features"),
+      ],
+    },
+    mockup: { desktop: "monitor", animation: "hover" },
+  },
+
   "onepage-institucional-aza8": {
     images: responsive(AZA8),
     mockup: { desktop: "monitor", animation: "hover" },

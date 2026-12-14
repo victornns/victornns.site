@@ -166,6 +166,9 @@ export type Project = {
     preview?: {
       url: string;
     };
+    repository?: {
+      url: string;
+    };
   };
   summary: string[];
   technologies?: string[];
@@ -186,6 +189,7 @@ export type ProjectsLabels = {
   nextProject: string;
   previousProject: string;
   preview: string;
+  repository: string;
   projectDetails: string;
   stack: string;
   design: string;
