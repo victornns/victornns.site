@@ -173,10 +173,9 @@ export const enProjectItems: ProjectInput[] = [
     id: "site-corporativo-banco-digimais",
     title: "Banco Digimais Corporate Website",
     organizationId: "aza8-agency",
-    date: "Feb.2025",
+    date: "2023",
     links: {
       official: { url: "https://www.bancodigimais.com.br/", expired: false },
-      preview: { url: "https://banco-digimais-website.vercel.app/" },
     },
     summary: [
       "Corporate website built with React and Next.js, featuring multiple institutional pages with a focus on performance, accessibility, and SEO.",
@@ -205,7 +204,6 @@ export const enProjectItems: ProjectInput[] = [
       "typescript",
       "tailwind",
     ],
-    featured: true,
     highlight: true,
   },
   {
@@ -305,7 +303,6 @@ export const enProjectItems: ProjectInput[] = [
       "tailwind",
       "strapi",
     ],
-    featured: true,
     highlight: true,
   },
   {
@@ -341,7 +338,6 @@ export const enProjectItems: ProjectInput[] = [
       "tailwind",
       "strapi",
     ],
-    featured: true,
     highlight: true,
   },
   {
@@ -375,7 +371,6 @@ export const enProjectItems: ProjectInput[] = [
       "tailwind",
       "strapi",
     ],
-    featured: true,
     highlight: true,
   },
   {
@@ -516,7 +511,6 @@ export const enProjectItems: ProjectInput[] = [
       "accessibility",
       "wordpress",
     ],
-    featured: true,
     highlight: true,
   },
   {

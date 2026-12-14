@@ -176,7 +176,6 @@ export type Project = {
   mockup?: ProjectMockupOptions;
   category: ProjectCategory;
   tags: ProjectTag[];
-  featured?: boolean;
   highlight?: boolean;
 };
 
@@ -235,4 +234,6 @@ export type ProjectsContent = {
   categoryLabels: Record<ProjectCategory, string>;
   tagLabels: Record<ProjectTag, string>;
   items: Project[];
+  /** The `items` shown in the featured carousel, in its order. */
+  featuredItems: Project[];
 };

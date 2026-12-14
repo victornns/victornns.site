@@ -10,14 +10,13 @@ export function FeaturedProjectsSection({
   locale,
 }: FeaturedProjectsSectionProps) {
   const { projects } = getContent(locale);
-  const featuredProjects = projects.items.filter((project) => project.featured);
 
-  if (featuredProjects.length === 0) return null;
+  if (projects.featuredItems.length === 0) return null;
 
   return (
     <FeaturedProjectsCarousel
       locale={locale}
-      projects={featuredProjects}
+      projects={projects.featuredItems}
       labels={projects.featured}
       categoryLabels={projects.categoryLabels}
     />

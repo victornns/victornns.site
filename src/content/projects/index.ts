@@ -3,6 +3,7 @@ import {
   PROJECT_TAGS,
 } from "@/content/projects/classifications";
 import { enProjectItems } from "@/content/projects/en";
+import { FEATURED_PROJECT_IDS } from "@/content/projects/featured";
 import { ptProjectItems } from "@/content/projects/pt";
 import type {
   Project,
@@ -109,6 +110,16 @@ function buildProjects(locale: Locale): Project[] {
   });
 }
 
+function getFeaturedProjects(projects: Project[]): Project[] {
+  return FEATURED_PROJECT_IDS.map((id) => {
+    const project = projects.find((item) => item.id === id);
+    if (!project) {
+      throw new Error(`Featured project "${id}" does not exist.`);
+    }
+    return project;
+  });
+}
+
 function getLocalizedLabels<Id extends string>(
   labels: Record<Id, Record<Locale, string>>,
   locale: Locale,
@@ -117,6 +128,11 @@ function getLocalizedLabels<Id extends string>(
     (Object.keys(labels) as Id[]).map((id) => [id, labels[id][locale]]),
   ) as Record<Id, string>;
 }
+
+const projectsByLocale: Record<Locale, Project[]> = {
+  pt: buildProjects("pt"),
+  en: buildProjects("en"),
+};
 
 export const projectsContent: Record<Locale, ProjectsContent> = {
   pt: {
@@ -159,7 +175,8 @@ export const projectsContent: Record<Locale, ProjectsContent> = {
     },
     categoryLabels: getLocalizedLabels(PROJECT_CATEGORIES, "pt"),
     tagLabels: getLocalizedLabels(PROJECT_TAGS, "pt"),
-    items: buildProjects("pt"),
+    items: projectsByLocale.pt,
+    featuredItems: getFeaturedProjects(projectsByLocale.pt),
   },
   en: {
     title: "Projects",
@@ -201,6 +218,7 @@ export const projectsContent: Record<Locale, ProjectsContent> = {
     },
     categoryLabels: getLocalizedLabels(PROJECT_CATEGORIES, "en"),
     tagLabels: getLocalizedLabels(PROJECT_TAGS, "en"),
-    items: buildProjects("en"),
+    items: projectsByLocale.en,
+    featuredItems: getFeaturedProjects(projectsByLocale.en),
   },
 };
